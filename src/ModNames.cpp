@@ -123,6 +123,42 @@ namespace
 
 namespace ModNames
 {
+	std::string OfDll(void* a_module, const std::string& a_name)
+	{
+		const std::string key = "*" + Lower(a_name);
+		std::scoped_lock  l(g_lock);
+		if (const auto it = g_names.find(key); it != g_names.end()) return it->second;
+		std::string name = "not found";
+		try {
+			wchar_t     buf[2048]{};
+			const DWORD n = K32GetMappedFileNameW(GetCurrentProcess(), a_module, buf, 2047);
+			// ...\<mod folder>\SKSE\Plugins\x.dll
+			const std::filesystem::path path(std::wstring(buf, n));
+			const auto                  parent = Lower(Utf8(path.parent_path().filename().wstring()));
+			const auto                  above = Lower(Utf8(path.parent_path().parent_path().filename().wstring()));
+			if (parent == "plugins" && above == "skse") {
+				const auto mod = FolderAbove(path.wstring(), 3);
+				name = mod.empty() ? "Data folder" : mod;
+			} else {
+				std::string up;
+				for (auto p = path; p.has_parent_path() && p != p.parent_path(); p = p.parent_path()) {
+					if (Lower(Utf8(p.filename().wstring())) == "skse") {
+						up = FolderAbove(p.wstring(), 1);
+						if (up.empty()) up = "Data folder";
+						break;
+					}
+				}
+				name = !up.empty() ? up : n ? "in the folder " + Utf8(path.parent_path().filename().wstring()) : "not found";
+			}
+		} catch (const std::exception& e) {
+			logger::warn("mod of {} not found: {}", a_name, e.what());
+		}
+		return g_names[key] = name;
+	}
+}
+
+namespace ModNames
+{
 	std::string Of(const std::string& a_script)
 	{
 		const std::string low = Lower(a_script);

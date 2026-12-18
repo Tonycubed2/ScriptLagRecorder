@@ -1,6 +1,6 @@
 cmake_minimum_required(VERSION 3.21)
 
-project(ScriptLagRecorder VERSION 2.0.0 LANGUAGES CXX)
+project(ScriptLagRecorder VERSION 3.0.0 LANGUAGES CXX)
 
 if("${PROJECT_SOURCE_DIR}" STREQUAL "${PROJECT_BINARY_DIR}")
 	message(FATAL_ERROR "in-source builds are not allowed")
@@ -28,6 +28,8 @@ add_subdirectory("${COMMONLIB_DIR}" CommonLibSSE EXCLUDE_FROM_ALL)
 
 add_library(${PROJECT_NAME} SHARED
 	src/Main.cpp
+	src/DllTime.cpp
+	src/StackSampler.cpp
 	src/ModNames.cpp
 	src/Page.cpp
 	src/Report.cpp

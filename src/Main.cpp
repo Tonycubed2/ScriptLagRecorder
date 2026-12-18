@@ -1,4 +1,4 @@
-// Script Lag Recorder 2
+// Script and DLL Lag Recorder 3 (DLL time is in DllTime.cpp)
 // Records which Papyrus scripts are held up, and why. It only reads; it changes nothing in the script engine.
 //
 // How: the script engine sends a StatsEvent once at the end of each of its updates, after it has let go of its locks and
@@ -72,7 +72,7 @@ namespace
 
 	std::mutex                               g_lock;  // guards g_data, g_inside, g_timeline, g_slow
 	Snapshot                                 g_data;
-	std::atomic<bool>                        g_on{ true }, g_loading{ false }, g_wantReport{ false }, g_wantRestart{ false }, g_working{ false };
+	std::atomic<bool>                        g_on{ true }, g_loading{ false }, g_wantReport{ false }, g_wantRestart{ false }, g_working{ false }, g_inGame{ false };
 	std::atomic<std::int64_t>                g_loadEnded{ 0 };  // Clock ticks; 0: no loading screen yet
 	std::atomic<Recorder::Status>            g_status{ Recorder::Status::kFailed };
 	std::unordered_map<std::string, double>  g_inside;
@@ -333,7 +333,12 @@ namespace
 		{
 			if (a_event && a_event->menuName == RE::LoadingMenu::MENU_NAME) {
 				g_loading = a_event->opening;
+				if (a_event->opening) g_inGame = true;  // the first loading screen is the save or a new game
+				DllTime::SetPlaying(!a_event->opening && g_inGame);
 				g_loadEnded = Clock::now().time_since_epoch().count();
+			} else if (a_event && a_event->opening && a_event->menuName == RE::MainMenu::MENU_NAME) {
+				g_inGame = false;
+				DllTime::SetPlaying(false);
 			}
 			return RE::BSEventNotifyControl::kContinue;
 		}
@@ -357,6 +362,8 @@ namespace
 	// for the page (g_pageLock)
 	std::mutex                g_pageLock;
 	std::vector<Row>          g_rows;
+	std::vector<DllRow>       g_dllRows;
+	DllTime::Data             g_dllSums;
 	double                    g_rowMinutes = 0.0, g_rowLong = 0.0;
 	std::string               g_report, g_reportPath;
 	std::atomic<std::int64_t> g_pageSeen{ 0 };
@@ -368,13 +375,14 @@ namespace
 		std::ifstream in(IniPath());
 		for (std::string line; std::getline(in, line);) {
 			if (line.starts_with("Record=")) g_on = line.substr(7, 1) != "0";
+			if (line.starts_with("DllTime=")) DllTime::SetOn(line.substr(8, 1) != "0");
 		}
 	}
 
 	void SaveIni()
 	{
 		std::ofstream out(IniPath(), std::ios::trunc);
-		out << "; Script Lag Recorder. 1: record while playing, 0: off (also in the F1 menu)\nRecord=" << (g_on ? 1 : 0) << "\n";
+		out << "; Script and DLL Lag Recorder. 1: record while playing, 0: off (also in the F1 menu)\nRecord=" << (g_on ? 1 : 0) << "\nDllTime=" << (DllTime::IsOn() ? 1 : 0) << "\n";
 	}
 
 	Snapshot Copy()
@@ -385,7 +393,7 @@ namespace
 
 	std::string MakeReport(const std::filesystem::path& a_file)
 	{
-		const auto text = Report::Text(Copy(), Stamp("%04d-%02d-%02d %02d:%02d:%02d"), g_game);
+		const auto text = Report::Text(Copy(), DllTime::Get(), Stamp("%04d-%02d-%02d %02d:%02d:%02d"), g_game, g_status != Recorder::Status::kOpenPapyrus);
 		std::ofstream(a_file, std::ios::trunc) << text;
 		return text;
 	}
@@ -400,7 +408,7 @@ namespace
 			if (name.size() > 16 && name[8] == '_' && name[15] == '_' && name.find_first_not_of("0123456789_") >= 16) sessions.insert(name.substr(0, 15));
 		}
 		while (sessions.size() > 20) {
-			for (const char* what : { "_scripts.csv", "_inside.csv", "_timeline.csv", "_slow.csv", "_report.txt" }) {
+			for (const char* what : { "_scripts.csv", "_inside.csv", "_timeline.csv", "_slow.csv", "_dlls.csv", "_report.txt" }) {
 				std::filesystem::remove(g_folder / (*sessions.begin() + what), ec);
 			}
 			sessions.erase(sessions.begin());
@@ -438,6 +446,10 @@ namespace
 		std::ofstream(path("inside"), std::ios::trunc) << text;
 		std::ofstream(path("timeline"), std::ios::app) << timeline;
 		std::ofstream(path("slow"), std::ios::app) << slow;
+		const auto dlls = DllTime::Get();
+		text = "dll,mod,work_looks,waiting_looks,through_looks,stutters,stutter_ms\n";
+		for (const auto& u : dlls.uses) text += std::format("{},\"{}\",{},{},{},{},{:.0f}\n", u.dll, u.mod, u.own, u.waiting, u.through, u.stutters, u.stutterMs);
+		std::ofstream(path("dlls"), std::ios::trunc) << text;
 	}
 
 	void Restart()
@@ -446,12 +458,13 @@ namespace
 		g_data = {};
 		g_data.started = Stamp("%04d-%02d-%02d %02d:%02d:%02d");
 		g_inside.clear();
+		DllTime::Restart();
 	}
 
 	// everything slow (files, words, finding mods) happens on this thread, never on the game's
 	void Work()
 	{
-		std::uint64_t     savedSamples = 0;
+		std::uint64_t     savedSamples = 0, savedLooks = 0;
 		Clock::time_point tables = Clock::now(), report = tables, rows{};
 		while (true) {
 			std::this_thread::sleep_for(std::chrono::milliseconds(200));
@@ -477,19 +490,26 @@ namespace
 					rows = now;
 					const auto data = Copy();
 					auto       list = Report::Rows(data, 12);
+					auto       sums = DllTime::Get();
+					auto       dlls = Report::DllRows(sums, 12);
 					std::scoped_lock l(g_pageLock);
 					g_rows = std::move(list);
+					g_dllRows = std::move(dlls);
+					g_dllSums = std::move(sums);
 					g_rowMinutes = data.secs[kPlay] / 60;
 					g_rowLong = data.secs[kPlay] > 0 ? 100 * data.longLine[kPlay] / data.secs[kPlay] : 0.0;
 				}
-				if (g_samples != savedSamples && now - tables > std::chrono::seconds(10)) {
+				if (now - tables > std::chrono::seconds(10) && (g_samples != savedSamples || DllTime::Get().looks != savedLooks)) {
+					savedLooks = DllTime::Get().looks;
 					tables = now;
 					savedSamples = g_samples;
 					SaveTables();
 					if (now - report > std::chrono::seconds(60)) {
 						report = now;
 						MakeReport(g_folder / (g_session + "_report.txt"));
-						logger::info("{} readings, {} unreadable stacks", g_samples.load(), g_readErrors.load());
+						const auto dlls = DllTime::Get();
+						logger::info("{} readings, {} unreadable stacks; {} DLL looks, main thread stopped {:.1f} us on average, {:.0f} us at most", g_samples.load(),
+							g_readErrors.load(), dlls.looks, dlls.stoppedUs, dlls.stoppedMaxUs);
 					}
 				}
 			} catch (const std::exception& e) {
@@ -499,6 +519,23 @@ namespace
 		}
 	}
 
+	// DLL time has to be started by the game's main thread, because that is the thread it will look at. The "data loaded"
+	// message can come from another thread (it did on 1.6.1170), so this is tried from the game's task list and again when a
+	// save is loaded or a new game begins.
+	void StartDllTime(const char* a_from)
+	{
+		static std::atomic<bool> done{ false };
+		const auto*              main = RE::Main::GetSingleton();
+		if (g_folder.empty() || !main) return;
+		if (main->threadID != GetCurrentThreadId()) {
+			logger::info("DLL time: not the main thread ({}), trying again later", a_from);
+			return;
+		}
+		if (done.exchange(true)) return;
+		if (DllTime::Start()) logger::info("DLL time started on the main thread {} ({})", GetCurrentThreadId(), a_from);
+		else logger::error("The main thread could not be opened: DLL time is not recorded");
+	}
+
 	void Start()
 	{
 		Page::Register();
@@ -506,12 +543,6 @@ namespace
 		auto  dir = logger::log_directory();
 		if (!vm || !dir) {
 			logger::error("No script engine or no log folder: nothing is recorded");
-			return;
-		}
-		if (GetModuleHandleW(L"OpenPapyrus.dll")) {
-			// its script workers run all the time, so there is no moment when the stacks are still
-			g_status = Recorder::Status::kOpenPapyrus;
-			logger::error("Open Papyrus is loaded: this recorder is for the normal engine, nothing is recorded");
 			return;
 		}
 		g_folder = *dir / "ScriptLagRecorder";
@@ -524,10 +555,16 @@ namespace
 		static Sink     sink;
 		static LoadSink loadSink;
 		if (auto* ui = RE::UI::GetSingleton()) ui->AddEventSink<RE::MenuOpenCloseEvent>(&loadSink);
-		vm->RegisterForStatsEvent(&sink);
+		if (GetModuleHandleW(L"OpenPapyrus.dll")) {
+			// its script workers run all the time, so there is no moment when the stacks are still
+			g_status = Recorder::Status::kOpenPapyrus;
+			logger::warn("Open Papyrus is loaded: scripts are not recorded, DLL time is");
+		} else {
+			vm->RegisterForStatsEvent(&sink);
+			g_status = Recorder::Status::kRecording;
+		}
 		std::thread(Work).detach();
-		g_status = Recorder::Status::kRecording;
-		logger::info("Recording {}; files go to {}", g_on ? "on" : "off", g_folder.string());
+		logger::info("Scripts {}, DLL time {}; files go to {}", g_on ? "on" : "off", DllTime::IsOn() ? "on" : "off", g_folder.string());
 	}
 }
 
@@ -543,6 +580,19 @@ namespace Recorder
 	{
 		g_on = a_on;
 		SaveIni();
+	}
+
+	void SetDllsOn(bool a_on)
+	{
+		DllTime::SetOn(a_on);
+		SaveIni();
+	}
+
+	std::vector<DllRow> LiveDlls(DllTime::Data& a_sums)
+	{
+		std::scoped_lock l(g_pageLock);
+		a_sums = g_dllSums;
+		return g_dllRows;
 	}
 
 	void AskReport()
@@ -576,9 +626,20 @@ namespace Recorder
 SKSEPluginLoad(const SKSE::LoadInterface* a_skse)
 {
 	SKSE::Init(a_skse);
-	logger::info("Script Lag Recorder {} loading; game runtime {}", kVersion, REL::Module::get().version().string());
+	logger::info("{} {} loading; game runtime {}", kName, kVersion, REL::Module::get().version().string());
 	SKSE::GetMessagingInterface()->RegisterListener([](SKSE::MessagingInterface::Message* a_msg) {
-		if (a_msg->type == SKSE::MessagingInterface::kDataLoaded) Start();
+		switch (a_msg->type) {
+		case SKSE::MessagingInterface::kDataLoaded:
+			Start();
+			SKSE::GetTaskInterface()->AddTask([] { StartDllTime("task"); });
+			break;
+		case SKSE::MessagingInterface::kPostLoadGame:
+		case SKSE::MessagingInterface::kNewGame:
+			StartDllTime("game loaded");
+			break;
+		default:
+			break;
+		}
 	});
 	return true;
 }

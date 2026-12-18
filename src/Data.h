@@ -5,7 +5,10 @@
 #include <map>
 #include <set>
 
-inline constexpr int kVersion = 2;
+#include "DllTime.h"
+
+inline constexpr int kVersion = 3;
+inline constexpr const char* kName = "Script and DLL Lag Recorder";
 
 enum Kind : std::uint32_t { kStart, kTurn, kLocked, kOther, kSleep, kKinds };
 enum Phase : std::uint32_t { kPlay, kLoad, kPhases };  // kLoad: a loading screen and the 45 seconds after it
@@ -54,6 +57,13 @@ struct Snapshot
 	std::string                 started;
 };
 
+struct DllRow
+{
+	std::string dll, mod;
+	double      own = 0.0, ms = 0.0, waiting = 0.0, through = 0.0;  // share of the looks in percent; ms of every frame
+	std::uint64_t stutters = 0;
+};
+
 struct Row
 {
 	std::string script, mod, cause;
@@ -64,7 +74,8 @@ inline double Held(const std::array<double, kKinds>& a_ms) { return a_ms[kStart]
 
 namespace Report
 {
-	std::string      Text(const Snapshot& a_data, const std::string& a_now, const std::string& a_gameVersion);
+	std::string         Text(const Snapshot& a_data, const DllTime::Data& a_dlls, const std::string& a_now, const std::string& a_gameVersion, bool a_scripts);
+	std::vector<DllRow> DllRows(const DllTime::Data& a_dlls, std::size_t a_count);
 	std::vector<Row> Rows(const Snapshot& a_data, std::size_t a_count);
 }
 
@@ -72,6 +83,7 @@ namespace ModNames
 {
 	// the mod a script comes from; reads the disk the first time, so never call it from the game's own threads
 	std::string Of(const std::string& a_script);
+	std::string OfDll(void* a_module, const std::string& a_name);
 }
 
 namespace Recorder
@@ -80,11 +92,13 @@ namespace Recorder
 
 	Status                GetStatus();
 	void                  SetOn(bool a_on);
+	void                  SetDllsOn(bool a_on);
 	void                  AskReport();
 	void                  AskRestart();
 	bool                  Working();  // a report is being made
 	std::string           LastReport(std::string& a_path);
 	std::vector<Row>      LiveRows(double& a_playMinutes, double& a_longLinePct);
+	std::vector<DllRow>   LiveDlls(DllTime::Data& a_sums);
 	void                  PageShown();
 	std::filesystem::path Folder();
 }

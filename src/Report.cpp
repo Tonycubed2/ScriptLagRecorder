@@ -42,6 +42,15 @@ namespace
 		return a_item.name.starts_with('(') ? "-" : ModNames::Of(ScriptOf(a_item.name));
 	}
 
+	std::vector<std::pair<std::string, double>> PerMod(const std::vector<Item>& a_items)
+	{
+		std::map<std::string, double> mods;
+		for (const auto& item : a_items) mods[ModFor(item)] += item.held;
+		std::vector<std::pair<std::string, double>> list(mods.begin(), mods.end());
+		std::ranges::sort(list, [](const auto& a, const auto& b) { return a.second > b.second; });
+		return list;
+	}
+
 	struct Cause
 	{
 		std::string brief, why, fix;
@@ -137,7 +146,68 @@ namespace Report
 		return out;
 	}
 
-	std::string Text(const Snapshot& a_data, const std::string& a_now, const std::string& a_gameVersion)
+	std::vector<DllRow> DllRows(const DllTime::Data& a_dlls, std::size_t a_count)
+	{
+		std::vector<DllRow> out;
+		if (!a_dlls.looks) return out;
+		const double all = static_cast<double>(a_dlls.looks);
+		for (const auto& u : a_dlls.uses) {
+			if (out.size() >= a_count) break;
+			if (!u.own && !u.stutters) continue;
+			DllRow row;
+			row.dll = u.dll;
+			row.mod = u.mod;
+			row.own = 100.0 * static_cast<double>(u.own) / all;
+			row.ms = a_dlls.frameMs * row.own / 100.0;
+			row.waiting = 100.0 * static_cast<double>(u.waiting) / all;
+			row.through = 100.0 * static_cast<double>(u.through) / all;
+			row.stutters = u.stutters;
+			out.push_back(std::move(row));
+		}
+		return out;
+	}
+
+	std::string DllText(const DllTime::Data& a_dlls)
+	{
+		std::string out = "5. DLL TIME ON THE GAME'S MAIN THREAD\n";
+		if (!DllTime::Running()) {
+			return out + "Not recorded: the main thread was not found. See ScriptLagRecorder.log.\n\n";
+		}
+		if (a_dlls.looks < 600) {
+			return out + std::format("Not enough yet: {} looks so far, 600 needed (about a minute of play).\n\n", a_dlls.looks);
+		}
+		const double all = static_cast<double>(a_dlls.looks);
+		out += std::format("{} looks in {} of play. A normal frame took {:.1f} ms ({:.0f} a second).\n\n", a_dlls.looks, Minutes(a_dlls.secs), a_dlls.frameMs,
+			a_dlls.frameMs > 0 ? 1000.0 / a_dlls.frameMs : 0.0);
+		out += "  work  ms a frame  waiting  through it  stutters  DLL  [mod]\n";
+		std::size_t rest = 0;
+		for (const auto& row : DllRows(a_dlls, 1000)) {
+			if (row.own < 0.1 && row.stutters == 0) {
+				++rest;
+				continue;
+			}
+			out += std::format("{:5.1f}%  {:10.2f}  {:6.1f}%  {:9.1f}%  {:8}  {}  [{}]\n", row.own, row.ms, row.waiting, row.through, row.stutters, row.dll, row.mod);
+		}
+		if (rest) out += std::format("Other DLLs, under 0.1% each: {}\n", rest);
+		out += "\n";
+		for (const auto& u : a_dlls.uses) {
+			const double waiting = 100.0 * static_cast<double>(u.waiting) / all;
+			if (!u.game && waiting >= 5.0) {
+				out += "   " + Wrap(std::format("{} ({}) had the game wait {:.0f}% of the time. For a frame limiter, an upscaler or an ENB that is normal: it is waiting for the next frame or the graphics card.", u.dll, u.mod, waiting), "   ");
+			}
+		}
+		out += std::format("\nSTUTTERS (a frame of 50 ms or more, and 3 times longer than normal): {}", a_dlls.stutters);
+		if (a_dlls.secs > 0) out += std::format(", {:.1f} a minute", static_cast<double>(a_dlls.stutters) * 60.0 / a_dlls.secs);
+		out += "\n";
+		for (std::size_t i = 0; i < a_dlls.hitches.size() && i < 15; ++i) {
+			const auto& h = a_dlls.hitches[i];
+			out += std::format("{}  {:6.0f} ms  {} {:.0f}%{}  [{}]{}\n", h.time, h.ms, h.dll, h.share, h.waiting ? ", waiting (disk, another thread or the graphics card)" : "", h.mod, h.menu ? "  (in a menu)" : "");
+		}
+		if (a_dlls.frozen) out += std::format("Left out, 5 seconds or longer: {}\n", a_dlls.frozen);
+		return out + "\n";
+	}
+
+	std::string Text(const Snapshot& a_data, const DllTime::Data& a_dlls, const std::string& a_now, const std::string& a_gameVersion, bool a_scripts)
 	{
 		double       playSum = 0.0, loadSum = 0.0;
 		const auto   play = Sorted(a_data.totals[kPlay], playSum);
@@ -145,32 +215,43 @@ namespace Report
 		const double secs = a_data.secs[kPlay];
 		std::string  out;
 
-		out += std::format("SCRIPT LAG REPORT\nMade {} by Script Lag Recorder {}, game {}. Recording since {}.\n", a_now, kVersion, a_gameVersion, a_data.started);
+		out += std::format("SCRIPT AND DLL LAG REPORT\nMade {} by {} {}, game {}. Recording since {}.\n", a_now, kName, kVersion, a_gameVersion, a_data.started);
 		out += std::format("Recorded: {} of play, {} of loading (loading screens and the 45 seconds after each).\n\n", Minutes(secs), Minutes(a_data.secs[kLoad]));
 
 		out += "1. THE SHORT ANSWER\n";
-		if (secs < 120) {
-			out += "Not enough play yet. Play 10 minutes or more, with a fight and a town, then make the report again.\n\n";
+		if (!a_scripts) {
+			out += "Scripts: not recorded, because Open Papyrus replaces the script engine.\n";
+		} else if (secs < 120) {
+			out += "Scripts: not enough play yet. Play 10 minutes or more, with a fight and a town, then make the report again.\n";
 		} else {
 			const double longPct = 100.0 * a_data.longLine[kPlay] / secs;
 			const double average = a_data.waiting[kPlay] / secs;
 			const char*  verdict = longPct < 3 ? "Scripts keep up well." : longPct < 12 ? "Scripts fall behind now and then." : "Scripts fall behind a lot. Expect late or missed events.";
 			out += std::format("{}\nOn average {:.0f} scripts were waiting. More than 40 were waiting for {:.0f}% of the play time (most at once: {}).\n", verdict, average, longPct, a_data.most[kPlay]);
 			std::string top;
-			for (std::size_t i = 0; i < play.size() && i < 3 && playSum > 0; ++i) {
-				const double share = 100.0 * play[i].held / playSum;
-				if (share >= 5.0) top += std::format("{}{} ({:.0f}%)", top.empty() ? "" : ", ", ModFor(play[i]), share);
+			const auto perMod = PerMod(play);
+			for (std::size_t i = 0; i < perMod.size() && i < 3 && playSum > 0; ++i) {
+				const double share = 100.0 * perMod[i].second / playSum;
+				if (share >= 5.0) top += std::format("{}{} ({:.0f}%)", top.empty() ? "" : ", ", perMod[i].first, share);
 			}
 			if (!top.empty()) out += "Biggest: " + top + ".\n";
-			out += "(3% and 12% are this mod's own rough marks, not official limits.)\n\n";
+			out += "(3% and 12% are this mod's own rough marks, not official limits.)\n";
 		}
+		if (a_dlls.looks >= 600) {
+			std::string top;
+			int         n = 0;
+			for (const auto& row : DllRows(a_dlls, 1000)) {
+				if (row.mod == "the game itself" || row.own < 1.0 || n == 3) continue;
+				++n;
+				top += std::format("{}{} ({:.1f}%, {:.1f} ms of every frame)", top.empty() ? "" : ", ", row.dll, row.own, row.ms);
+			}
+			out += top.empty() ? "DLLs: no mod's DLL used 1% or more of the main thread's time.\n" : "DLLs using the most time: " + top + ".\n";
+		}
+		out += "\n";
 
 		if (playSum > 0) {
 			out += "2. WAITING PER MOD, DURING PLAY\n";
-			std::map<std::string, double> mods;
-			for (const auto& item : play) mods[ModFor(item)] += item.held;
-			std::vector<std::pair<std::string, double>> list(mods.begin(), mods.end());
-			std::ranges::sort(list, [](const auto& a, const auto& b) { return a.second > b.second; });
+			const auto list = PerMod(play);
 			double rest = 0.0;
 			for (std::size_t i = 0; i < list.size(); ++i) {
 				const double share = 100.0 * list[i].second / playSum;
@@ -199,7 +280,7 @@ namespace Report
 						if (n++ == 6) break;
 						some += (some.empty() ? "" : ", ") + self;
 					}
-					out += "   Used by: " + Wrap(std::format("{}{} scripts: {}{}", t.selves.size() >= kMaxSelves ? "at least " : "", t.selves.size(), some, t.selves.size() > 6 ? ", ..." : ""), "           ");
+					out += "   Used by: " + Wrap(std::format("{}{} script{}: {}{}", t.selves.size() >= kMaxSelves ? "at least " : "", t.selves.size(), t.selves.size() == 1 ? "" : "s", some, t.selves.size() > 6 ? ", ..." : ""), "           ");
 				}
 				out += std::format("   Share:  {:.1f}% of all waiting; something of it was always waiting for {:.0f}% of the play time\n", share, 100.0 * t.busySecs / secs);
 				out += std::format("   Runs:   {} ({:.1f} a minute), longest {:.1f} s, {} over 1 second\n", t.runs, static_cast<double>(t.runs) * 60.0 / secs, t.worstMs / 1000, t.slowRuns);
@@ -218,17 +299,23 @@ namespace Report
 			out += std::format("{}  {:5.1f} s  {}{}\n", s.time, s.ms / 1000, s.script, s.phase == kLoad ? "  (loading)" : "");
 		}
 
+		out += "\n" + DllText(a_dlls);
+
 		if (loadSum > 0) {
-			out += "\n5. AROUND LOADING SCREENS (a long line here is normal)\n";
+			out += "6. AROUND LOADING SCREENS (a long line here is normal)\n";
 			for (std::size_t i = 0; i < load.size() && i < 8; ++i) {
 				out += std::format("{:5.1f}%  {}  [{}]\n", 100.0 * load[i].held / loadSum, load[i].name, ModFor(load[i]));
 			}
 		}
 
 		out += "\nHOW TO READ THIS\n"
+		       "SCRIPTS: late scripts make things happen late. They do not lower the frame rate.\n"
 		       "Waiting is time a script was held up, not computer time. Several scripts wait at once, so the shares matter, not the seconds.\n"
 		       "Pauses a script asks for itself (Utility.Wait) are not counted. The fixes are general advice from the numbers; the scripts themselves were not read.\n"
-		       "Send a mod's part of this report to its author. Scripts marked Skyrim are often called by a mod.\n";
+		       "Send a mod's part of this report to its author. Scripts marked Skyrim are often called by a mod.\n"
+		       "DLLS: time spent here makes every frame longer. The numbers are estimates from about 10 looks a second; small ones can be off.\n"
+		       "Work: the DLL itself was busy. Through it: it was somewhere in the call chain, which includes the game's own work it hooked or called.\n"
+		       "Only the main thread is looked at. Work on other threads and on the graphics card (textures, ENB effects) is not in here.\n";
 		return out;
 	}
 }
