@@ -1,3 +1,6 @@
+Version 5
+- Translations: every text of the F1 page and the report can come from a language file, Data\SKSE\Plugins\ScriptLagRecorder\lang\<code>.txt (the same en/tr format as ReSaver Plus). Pick the language in the F1 menu (Language box on the Lag page) or with Language= in the INI. A template with all texts is included (lang\template.txt). A translation whose {} fields do not match the English is skipped and the English shown, so a mistake in a file cannot crash the game. Translations no longer need the DLL changed, and keep working across updates.
+
 Version 4
 - Fix: the DLL table charged Windows and graphics driver time to the mod that called it. A DLL that hooks the frame's Present (RivaTuner's RTSSHooks64.dll, ENB's d3d11.dll) was charged with the driver drawing the game's own frame, so RivaTuner could show ~18% "Work". "Work" now counts only a DLL's own code.
 - New column "Windows/driver for it": the time Windows or the graphics driver was busy on a DLL's behalf, shown apart from its own work (F1 page and report).

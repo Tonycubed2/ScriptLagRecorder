@@ -310,7 +310,7 @@ namespace DllTime
 			Use u;
 			u.dll = known[i].name;
 			u.game = known[i].game;
-			u.mod = u.game ? "the game itself" : ModNames::OfDll(reinterpret_cast<void*>(known[i].base), u.dll);
+			u.mod = u.game ? tr("the game itself") : ModNames::OfDll(reinterpret_cast<void*>(known[i].base), u.dll);
 			u.own = c.own;
 			u.calls = c.calls;
 			u.waiting = c.waiting;

@@ -104,7 +104,7 @@ namespace
 		const bool      inData = std::filesystem::exists(loose, ec);
 		if (!g_indexed) Index();
 		const auto it = g_archives.find(a_lower);
-		if (it == g_archives.end()) return inData ? "Data folder (loose file)" : "not found";
+		if (it == g_archives.end()) return inData ? tr("Data folder (loose file)") : tr("not found");
 		std::string out;
 		for (const auto& archive : it->second) {
 			const auto low = Lower(archive);
@@ -117,7 +117,7 @@ namespace
 			if (out.find(mod) == std::string::npos) out += (out.empty() ? "" : " / ") + mod;
 		}
 		if (!out.empty()) return out;
-		return inData ? "Skyrim (a loose copy in the Data folder)" : "Skyrim (base game)";
+		return inData ? tr("Skyrim (a loose copy in the Data folder)") : tr("Skyrim (base game)");
 	}
 }
 
@@ -128,7 +128,7 @@ namespace ModNames
 		const std::string key = "*" + Lower(a_name);
 		std::scoped_lock  l(g_lock);
 		if (const auto it = g_names.find(key); it != g_names.end()) return it->second;
-		std::string name = "not found";
+		std::string name = tr("not found");
 		try {
 			wchar_t     buf[2048]{};
 			const DWORD n = K32GetMappedFileNameW(GetCurrentProcess(), a_module, buf, 2047);
@@ -138,17 +138,17 @@ namespace ModNames
 			const auto                  above = Lower(Utf8(path.parent_path().parent_path().filename().wstring()));
 			if (parent == "plugins" && above == "skse") {
 				const auto mod = FolderAbove(path.wstring(), 3);
-				name = mod.empty() ? "Data folder" : mod;
+				name = mod.empty() ? tr("Data folder") : mod;
 			} else {
 				std::string up;
 				for (auto p = path; p.has_parent_path() && p != p.parent_path(); p = p.parent_path()) {
 					if (Lower(Utf8(p.filename().wstring())) == "skse") {
 						up = FolderAbove(p.wstring(), 1);
-						if (up.empty()) up = "Data folder";
+						if (up.empty()) up = tr("Data folder");
 						break;
 					}
 				}
-				name = !up.empty() ? up : n ? "in the folder " + Utf8(path.parent_path().filename().wstring()) : "not found";
+				name = !up.empty() ? up : n ? tf("in the folder {}", Utf8(path.parent_path().filename().wstring())) : std::string(tr("not found"));
 			}
 		} catch (const std::exception& e) {
 			logger::warn("mod of {} not found: {}", a_name, e.what());
@@ -169,7 +169,7 @@ namespace ModNames
 			name = Find(low);
 		} catch (const std::exception& e) {
 			logger::warn("mod of {} not found: {}", low, e.what());
-			name = "not found";
+			name = tr("not found");
 		}
 		return g_names[low] = name;
 	}

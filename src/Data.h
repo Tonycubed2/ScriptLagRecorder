@@ -6,8 +6,9 @@
 #include <set>
 
 #include "DllTime.h"
+#include "Lang.h"
 
-inline constexpr int kVersion = 4;
+inline constexpr int kVersion = 5;
 inline constexpr const char* kName = "Script and DLL Lag Recorder";
 
 enum Kind : std::uint32_t { kStart, kTurn, kLocked, kOther, kSleep, kKinds };
@@ -62,6 +63,7 @@ struct DllRow
 	std::string dll, mod;
 	double      own = 0.0, calls = 0.0, ms = 0.0, waiting = 0.0, through = 0.0;  // share of the looks in percent; ms of every frame
 	std::uint64_t stutters = 0;
+	bool          game = false;  // SkyrimSE.exe itself
 };
 
 struct Row
@@ -93,6 +95,7 @@ namespace Recorder
 	Status                GetStatus();
 	void                  SetOn(bool a_on);
 	void                  SetDllsOn(bool a_on);
+	void                  SetLanguage(const std::string& a_code);  // (5) switches and saves it in the INI
 	void                  AskReport();
 	void                  AskRestart();
 	bool                  Working();  // a report is being made

@@ -1,4 +1,6 @@
-// Script and DLL Lag Recorder 4 (DLL time is in DllTime.cpp)
+// Script and DLL Lag Recorder 5 (DLL time is in DllTime.cpp)
+// 5: translations. Every text the player sees can come from a language file, Data\SKSE\Plugins\ScriptLagRecorder\lang\<code>.txt
+//    (same en/tr format as ReSaver Plus), chosen in the F1 menu or with Language= in the INI. See Lang.h.
 // 4: "Work" is only a DLL's own code now. Time Windows or the graphics driver spends for it is a separate column
 //    ("Windows/driver for it"). Before, a DLL hooking the frame's Present (RivaTuner's RTSSHooks64.dll, ENB) was charged
 //    with the driver drawing the game's frame, which made RivaTuner look like it took ~18% of the frame.
@@ -379,13 +381,20 @@ namespace
 		for (std::string line; std::getline(in, line);) {
 			if (line.starts_with("Record=")) g_on = line.substr(7, 1) != "0";
 			if (line.starts_with("DllTime=")) DllTime::SetOn(line.substr(8, 1) != "0");
+			if (line.starts_with("Language=")) {
+				auto code = line.substr(9);
+				while (!code.empty() && (code.back() == '\r' || code.back() == ' ')) code.pop_back();
+				Lang::Set(code);
+			}
 		}
 	}
 
 	void SaveIni()
 	{
 		std::ofstream out(IniPath(), std::ios::trunc);
-		out << "; Script and DLL Lag Recorder. 1: record while playing, 0: off (also in the F1 menu)\nRecord=" << (g_on ? 1 : 0) << "\nDllTime=" << (DllTime::IsOn() ? 1 : 0) << "\n";
+		out << "; Script and DLL Lag Recorder. 1: record while playing, 0: off (also in the F1 menu)\nRecord=" << (g_on ? 1 : 0) << "\nDllTime=" << (DllTime::IsOn() ? 1 : 0)
+		    << "\n; Language: en, or the name of a file in Data\\SKSE\\Plugins\\ScriptLagRecorder\\lang without .txt (ru for ru.txt). Also in the F1 menu.\nLanguage="
+		    << Lang::Current() << "\n";
 	}
 
 	Snapshot Copy()
@@ -588,6 +597,12 @@ namespace Recorder
 	void SetDllsOn(bool a_on)
 	{
 		DllTime::SetOn(a_on);
+		SaveIni();
+	}
+
+	void SetLanguage(const std::string& a_code)
+	{
+		Lang::Set(a_code);
 		SaveIni();
 	}
 
