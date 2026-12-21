@@ -153,11 +153,12 @@ namespace Report
 		const double all = static_cast<double>(a_dlls.looks);
 		for (const auto& u : a_dlls.uses) {
 			if (out.size() >= a_count) break;
-			if (!u.own && !u.stutters) continue;
+			if (!u.own && !u.calls && !u.stutters) continue;
 			DllRow row;
 			row.dll = u.dll;
 			row.mod = u.mod;
 			row.own = 100.0 * static_cast<double>(u.own) / all;
+			row.calls = 100.0 * static_cast<double>(u.calls) / all;
 			row.ms = a_dlls.frameMs * row.own / 100.0;
 			row.waiting = 100.0 * static_cast<double>(u.waiting) / all;
 			row.through = 100.0 * static_cast<double>(u.through) / all;
@@ -179,14 +180,14 @@ namespace Report
 		const double all = static_cast<double>(a_dlls.looks);
 		out += std::format("{} looks in {} of play. A normal frame took {:.1f} ms ({:.0f} a second).\n\n", a_dlls.looks, Minutes(a_dlls.secs), a_dlls.frameMs,
 			a_dlls.frameMs > 0 ? 1000.0 / a_dlls.frameMs : 0.0);
-		out += "  work  ms a frame  waiting  through it  stutters  DLL  [mod]\n";
+		out += "  work  ms a frame  Windows/driver for it  waiting  through it  stutters  DLL  [mod]\n";
 		std::size_t rest = 0;
 		for (const auto& row : DllRows(a_dlls, 1000)) {
-			if (row.own < 0.1 && row.stutters == 0) {
+			if (row.own < 0.1 && row.calls < 0.1 && row.stutters == 0) {
 				++rest;
 				continue;
 			}
-			out += std::format("{:5.1f}%  {:10.2f}  {:6.1f}%  {:9.1f}%  {:8}  {}  [{}]\n", row.own, row.ms, row.waiting, row.through, row.stutters, row.dll, row.mod);
+			out += std::format("{:5.1f}%  {:10.2f}  {:20.1f}%  {:6.1f}%  {:9.1f}%  {:8}  {}  [{}]\n", row.own, row.ms, row.calls, row.waiting, row.through, row.stutters, row.dll, row.mod);
 		}
 		if (rest) out += std::format("Other DLLs, under 0.1% each: {}\n", rest);
 		out += "\n";
@@ -314,7 +315,8 @@ namespace Report
 		       "Pauses a script asks for itself (Utility.Wait) are not counted. The fixes are general advice from the numbers; the scripts themselves were not read.\n"
 		       "Send a mod's part of this report to its author. Scripts marked Skyrim are often called by a mod.\n"
 		       "DLLS: time spent here makes every frame longer. The numbers are estimates from about 10 looks a second; small ones can be off.\n"
-		       "Work: the DLL itself was busy. Through it: it was somewhere in the call chain, which includes the game's own work it hooked or called.\n"
+		       "Work: the DLL's own code was running. Windows/driver for it: Windows or the graphics driver was busy for it; for an overlay or ENB that hooks\n"
+		       "the frame's Present, that is mostly the driver handing over the game's own frame, not the overlay's cost. Through it: it was somewhere in the call chain, which includes the game's own work it hooked or called.\n"
 		       "Only the main thread is looked at. Work on other threads and on the graphics card (textures, ENB effects) is not in here.\n";
 		return out;
 	}

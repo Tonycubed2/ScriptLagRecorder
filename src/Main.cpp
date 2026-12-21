@@ -1,4 +1,7 @@
-// Script and DLL Lag Recorder 3 (DLL time is in DllTime.cpp)
+// Script and DLL Lag Recorder 4 (DLL time is in DllTime.cpp)
+// 4: "Work" is only a DLL's own code now. Time Windows or the graphics driver spends for it is a separate column
+//    ("Windows/driver for it"). Before, a DLL hooking the frame's Present (RivaTuner's RTSSHooks64.dll, ENB) was charged
+//    with the driver drawing the game's frame, which made RivaTuner look like it took ~18% of the frame.
 // Records which Papyrus scripts are held up, and why. It only reads; it changes nothing in the script engine.
 //
 // How: the script engine sends a StatsEvent once at the end of each of its updates, after it has let go of its locks and

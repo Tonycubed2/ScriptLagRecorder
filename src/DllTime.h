@@ -12,7 +12,8 @@ namespace DllTime
 	{
 		std::string   dll, mod;
 		bool          game = false;   // SkyrimSE.exe itself
-		std::uint64_t own = 0;        // looks in which it was working itself
+		std::uint64_t own = 0;        // looks in which its own code was running
+		std::uint64_t calls = 0;      // (4) looks in which Windows or the graphics driver was busy on its behalf
 		std::uint64_t waiting = 0;    // looks in which it had the thread wait (sleep, lock, disk, graphics card)
 		std::uint64_t through = 0;    // looks in which it was anywhere in the call chain
 		std::uint64_t stutters = 0;   // stutters in which it was the busiest

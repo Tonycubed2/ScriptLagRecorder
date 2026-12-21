@@ -26,7 +26,7 @@ namespace
 
 	struct Count
 	{
-		std::uint64_t own = 0, waiting = 0, through = 0, stutters = 0;
+		std::uint64_t own = 0, calls = 0, waiting = 0, through = 0, stutters = 0;
 		double        stutterMs = 0;
 	};
 
@@ -251,8 +251,13 @@ namespace
 				if (owner >= 0) {
 					++g_sum.looks;
 					auto& c = g_counts[static_cast<std::size_t>(owner)];
+					// (4) work counts as the DLL's own only when its own code is running at that moment. When Windows or the
+					// graphics driver is running for it (a hook on the frame's Present: the driver drawing the game's frame),
+					// that is counted apart, so an overlay hooking Present is not charged with the game's frame.
+					const auto* topModule = shot.count ? Find(shot.frames[0]) : nullptr;
 					if (shot.waiting) ++c.waiting;
-					else ++c.own;
+					else if (topModule && topModule->id == owner) ++c.own;
+					else ++c.calls;
 					for (const int id : seen) ++g_counts[static_cast<std::size_t>(id)].through;
 				}
 			}
@@ -301,12 +306,13 @@ namespace DllTime
 		std::unordered_map<std::string, std::string> mods;
 		for (std::size_t i = 0; i < known.size(); ++i) {
 			const auto& c = counts[i];
-			if (!c.own && !c.waiting && !c.through && !c.stutters && c.stutterMs <= 0) continue;
+			if (!c.own && !c.calls && !c.waiting && !c.through && !c.stutters && c.stutterMs <= 0) continue;
 			Use u;
 			u.dll = known[i].name;
 			u.game = known[i].game;
 			u.mod = u.game ? "the game itself" : ModNames::OfDll(reinterpret_cast<void*>(known[i].base), u.dll);
 			u.own = c.own;
+			u.calls = c.calls;
 			u.waiting = c.waiting;
 			u.through = c.through;
 			u.stutters = c.stutters;
