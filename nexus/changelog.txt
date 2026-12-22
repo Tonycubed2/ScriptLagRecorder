@@ -1,3 +1,6 @@
+Version 6
+- Fix: the DLL CSV file (..._dlls.csv) now has the "Windows/driver for it" count too (windows_driver_looks column). Versions 4 and 5 showed it on the F1 page and in the report but left it out of the CSV.
+
 Version 5
 - Translations: every text of the F1 page and the report can come from a language file, Data\SKSE\Plugins\ScriptLagRecorder\lang\<code>.txt (the same en/tr format as ReSaver Plus). Pick the language in the F1 menu (Language box on the Lag page) or with Language= in the INI. A template with all texts is included (lang\template.txt). A translation whose {} fields do not match the English is skipped and the English shown, so a mistake in a file cannot crash the game. Translations no longer need the DLL changed, and keep working across updates.
 

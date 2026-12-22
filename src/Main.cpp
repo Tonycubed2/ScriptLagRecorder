@@ -1,4 +1,5 @@
-// Script and DLL Lag Recorder 5 (DLL time is in DllTime.cpp)
+// Script and DLL Lag Recorder 6 (DLL time is in DllTime.cpp)
+// 6: the DLL CSV file has the "Windows/driver for it" count too (windows_driver_looks); version 4 and 5 left it out.
 // 5: translations. Every text the player sees can come from a language file, Data\SKSE\Plugins\ScriptLagRecorder\lang\<code>.txt
 //    (same en/tr format as ReSaver Plus), chosen in the F1 menu or with Language= in the INI. See Lang.h.
 // 4: "Work" is only a DLL's own code now. Time Windows or the graphics driver spends for it is a separate column
@@ -459,8 +460,8 @@ namespace
 		std::ofstream(path("timeline"), std::ios::app) << timeline;
 		std::ofstream(path("slow"), std::ios::app) << slow;
 		const auto dlls = DllTime::Get();
-		text = "dll,mod,work_looks,waiting_looks,through_looks,stutters,stutter_ms\n";
-		for (const auto& u : dlls.uses) text += std::format("{},\"{}\",{},{},{},{},{:.0f}\n", u.dll, u.mod, u.own, u.waiting, u.through, u.stutters, u.stutterMs);
+		text = "dll,mod,work_looks,windows_driver_looks,waiting_looks,through_looks,stutters,stutter_ms\n";  // (6) windows_driver_looks
+		for (const auto& u : dlls.uses) text += std::format("{},\"{}\",{},{},{},{},{},{:.0f}\n", u.dll, u.mod, u.own, u.calls, u.waiting, u.through, u.stutters, u.stutterMs);
 		std::ofstream(path("dlls"), std::ios::trunc) << text;
 	}
 
