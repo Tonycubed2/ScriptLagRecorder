@@ -32,3 +32,7 @@ Mod names are the mod's folder in Mod Organizer 2. With Vortex or a manual insta
 ## Build
 
 Visual Studio 2022, CommonLibSSE-NG in `C:\dllmaker\CommonLibSSE-NG`, preset `vs2022-windows`. `test/` checks the thread sampling.
+
+## Translations
+
+- Russian (lang/ru.txt): subirs (Sergei_iz)
