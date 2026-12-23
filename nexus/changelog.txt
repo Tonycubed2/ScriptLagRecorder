@@ -1,3 +1,6 @@
+Version 7
+- Fix: with Open Papyrus installed, the report said "Recorded: 0 seconds of play" at the top even after a long session. Open Papyrus replaces the script engine, so the script recording does not run and its play time stayed 0; the header used that time. With Open Papyrus the header now shows the DLL recording's play time.
+
 Version 6
 - Fix: the DLL CSV file (..._dlls.csv) now has the "Windows/driver for it" count too (windows_driver_looks column). Versions 4 and 5 showed it on the F1 page and in the report but left it out of the CSV.
 

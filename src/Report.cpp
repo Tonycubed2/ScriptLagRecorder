@@ -218,7 +218,12 @@ namespace Report
 		std::string  out;
 
 		out += tf("SCRIPT AND DLL LAG REPORT\nMade {} by {} {}, game {}. Recording since {}.\n", a_now, kName, kVersion, a_gameVersion, a_data.started);
-		out += tf("Recorded: {} of play, {} of loading (loading screens and the 45 seconds after each).\n\n", Minutes(secs), Minutes(a_data.secs[kLoad]));
+		if (a_scripts) {
+			out += tf("Recorded: {} of play, {} of loading (loading screens and the 45 seconds after each).\n\n", Minutes(secs), Minutes(a_data.secs[kLoad]));
+		} else {
+			// (7) with Open Papyrus the script recording does not run, so its play time stays 0: the time is the DLL recording's
+			out += tf("Recorded: {} of play (the DLL recording; with Open Papyrus the script recording does not run).\n\n", Minutes(a_dlls.secs));
+		}
 
 		out += tr("1. THE SHORT ANSWER\n");
 		if (!a_scripts) {
