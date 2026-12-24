@@ -1,3 +1,6 @@
+Version 9
+- Fix: in the Russian report, 31 texts showed a literal "\n" instead of starting a new line (the translation file had the line breaks written twice). Fixed in lang\ru.txt.
+
 Version 8
 - Russian translation included (lang\ru.txt) by subirs (Sergei_iz): every text of the F1 page and the report. Pick "ru" in the Language box on the Lag page, or set Language=ru in the INI.
 
