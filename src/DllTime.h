@@ -18,6 +18,7 @@ namespace DllTime
 		std::uint64_t through = 0;    // looks in which it was anywhere in the call chain
 		std::uint64_t stutters = 0;   // stutters in which it was the busiest
 		double        stutterMs = 0;  // time in stutters, shared out by the looks taken
+		double        otherMs = 0;    // (10) CPU time on the game's other threads while its code ran there
 	};
 
 	struct Hitch
@@ -36,6 +37,8 @@ namespace DllTime
 		std::uint64_t      looks = 0;
 		double             secs = 0, frameMs = 0, stoppedUs = 0, stoppedMaxUs = 0;
 		std::uint64_t      stutters = 0, frozen = 0;
+		double             otherSecs = 0;  // (10) play time the other threads were watched
+		double             otherMs = 0;    // (10) CPU time of all other threads in that time, DLL or not
 	};
 
 	bool Start();      // call it on the game's main thread

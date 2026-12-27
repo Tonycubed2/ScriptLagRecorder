@@ -133,13 +133,14 @@ namespace
 		if (im::CollapsingHeader(Id("DLLs using the most time", "dlls").c_str(), im::ImGuiTreeNodeFlags_DefaultOpen)) {
 			if (dlls.empty()) {
 				im::TextUnformatted(tr("Nothing yet. Play for a few minutes."));
-			} else if (im::BeginTable("dlls", 6, im::ImGuiTableFlags_RowBg | im::ImGuiTableFlags_Borders | im::ImGuiTableFlags_Resizable)) {
+			} else if (im::BeginTable("dlls", 7, im::ImGuiTableFlags_RowBg | im::ImGuiTableFlags_Borders | im::ImGuiTableFlags_Resizable)) {
 				im::TableSetupColumn(tr("DLL"), im::ImGuiTableColumnFlags_WidthStretch, 2.2f);
 				im::TableSetupColumn(tr("Mod"), im::ImGuiTableColumnFlags_WidthStretch, 2.8f);
 				im::TableSetupColumn(tr("Work"), im::ImGuiTableColumnFlags_WidthStretch, 0.8f);
 				im::TableSetupColumn(tr("Of every frame"), im::ImGuiTableColumnFlags_WidthStretch, 1.0f);
 				im::TableSetupColumn(tr("Windows/driver for it"), im::ImGuiTableColumnFlags_WidthStretch, 1.1f);
 				im::TableSetupColumn(tr("Busiest in stutters"), im::ImGuiTableColumnFlags_WidthStretch, 1.1f);
+				im::TableSetupColumn(tr("Other threads"), im::ImGuiTableColumnFlags_WidthStretch, 1.0f);
 				im::TableHeadersRow();
 				for (const auto& row : dlls) {
 					const auto cell = [](const std::string& a_text) {
@@ -155,6 +156,7 @@ namespace
 					cell(tf("{:.2f} ms", row.ms));
 					cell(std::format("{:.1f}%", row.calls));
 					cell(std::format("{}", row.stutters));
+					cell(std::format("{:.1f}%", row.other));
 				}
 				im::EndTable();
 			}

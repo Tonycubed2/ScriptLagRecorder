@@ -86,11 +86,13 @@ namespace StackSampler
 		return g_thread != nullptr;
 	}
 
-	bool Take(Shot& a_out)
+	bool Take(Shot& a_out) { return TakeFrom(g_thread, g_top, a_out); }
+
+	bool TakeFrom(HANDLE a_thread, std::uintptr_t a_top, Shot& a_out)
 	{
 		a_out.count = 0;
 		a_out.waiting = false;
-		if (!g_thread) return false;
+		if (!a_thread || !a_top) return false;
 
 		static const double perUs = [] {
 			LARGE_INTEGER f;
@@ -104,13 +106,13 @@ namespace StackSampler
 		LARGE_INTEGER t0, t1;
 
 		QueryPerformanceCounter(&t0);
-		if (SuspendThread(g_thread) == static_cast<DWORD>(-1)) return false;
+		if (SuspendThread(a_thread) == static_cast<DWORD>(-1)) return false;
 		// ---- the thread is stopped: copy and nothing else ----
-		if (GetThreadContext(g_thread, &ctx) && ctx.Rsp < g_top) {
-			len = (std::min)(kCopyBytes, static_cast<std::size_t>(g_top - ctx.Rsp));
+		if (GetThreadContext(a_thread, &ctx) && ctx.Rsp < a_top) {
+			len = (std::min)(kCopyBytes, static_cast<std::size_t>(a_top - ctx.Rsp));
 			got = SafeCopy(g_copy, reinterpret_cast<const void*>(ctx.Rsp), len);
 		}
-		ResumeThread(g_thread);
+		ResumeThread(a_thread);
 		// ---- it runs again ----
 		QueryPerformanceCounter(&t1);
 		a_out.stoppedUs = static_cast<double>(t1.QuadPart - t0.QuadPart) / perUs;

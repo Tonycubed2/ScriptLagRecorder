@@ -8,7 +8,7 @@
 #include "DllTime.h"
 #include "Lang.h"
 
-inline constexpr int kVersion = 9;
+inline constexpr int kVersion = 10;
 inline constexpr const char* kName = "Script and DLL Lag Recorder";
 
 enum Kind : std::uint32_t { kStart, kTurn, kLocked, kOther, kSleep, kKinds };
@@ -62,6 +62,7 @@ struct DllRow
 {
 	std::string dll, mod;
 	double      own = 0.0, calls = 0.0, ms = 0.0, waiting = 0.0, through = 0.0;  // share of the looks in percent; ms of every frame
+	double      other = 0.0;  // (10) CPU on the game's other threads, in percent of one CPU core
 	std::uint64_t stutters = 0;
 	bool          game = false;  // SkyrimSE.exe itself
 };

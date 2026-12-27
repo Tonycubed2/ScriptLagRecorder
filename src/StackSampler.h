@@ -21,4 +21,6 @@ namespace StackSampler
 
 	bool Attach(DWORD a_threadId, std::uintptr_t a_stackTop);  // a_stackTop: the thread's highest stack address
 	bool Take(Shot& a_out);                                    // only from one thread at a time
+	// (10) the same look at any other thread of the game; same rules, same single sampling thread
+	bool TakeFrom(HANDLE a_thread, std::uintptr_t a_stackTop, Shot& a_out);
 }

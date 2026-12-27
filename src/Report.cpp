@@ -153,7 +153,7 @@ namespace Report
 		const double all = static_cast<double>(a_dlls.looks);
 		for (const auto& u : a_dlls.uses) {
 			if (out.size() >= a_count) break;
-			if (!u.own && !u.calls && !u.stutters) continue;
+			if (!u.own && !u.calls && !u.stutters && u.otherMs <= 0) continue;
 			DllRow row;
 			row.dll = u.dll;
 			row.mod = u.mod;
@@ -164,6 +164,7 @@ namespace Report
 			row.waiting = 100.0 * static_cast<double>(u.waiting) / all;
 			row.through = 100.0 * static_cast<double>(u.through) / all;
 			row.stutters = u.stutters;
+			row.other = a_dlls.otherSecs > 0 ? u.otherMs / (a_dlls.otherSecs * 10.0) : 0.0;  // ms a second / 1000 ms * 100%
 			out.push_back(std::move(row));
 		}
 		return out;
@@ -171,7 +172,7 @@ namespace Report
 
 	std::string DllText(const DllTime::Data& a_dlls)
 	{
-		std::string out = tr("5. DLL TIME ON THE GAME'S MAIN THREAD\n");
+		std::string out = tr("5. DLL TIME: THE GAME'S MAIN THREAD AND ITS OTHER THREADS\n");
 		if (!DllTime::Running()) {
 			return out + tr("Not recorded: the main thread was not found. See ScriptLagRecorder.log.\n\n");
 		}
@@ -181,14 +182,17 @@ namespace Report
 		const double all = static_cast<double>(a_dlls.looks);
 		out += tf("{} looks in {} of play. A normal frame took {:.1f} ms ({:.0f} a second).\n\n", a_dlls.looks, Minutes(a_dlls.secs), a_dlls.frameMs,
 			a_dlls.frameMs > 0 ? 1000.0 / a_dlls.frameMs : 0.0);
-		out += tr("  work  ms a frame  Windows/driver for it  waiting  through it  stutters  DLL  [mod]\n");
+		if (a_dlls.otherSecs > 0) {
+			out += tf("Other threads: {:.0f}% of one CPU core in all, during {} of play.\n\n", a_dlls.otherMs / (a_dlls.otherSecs * 10.0), Minutes(a_dlls.otherSecs));
+		}
+		out += tr("  work  ms a frame  Windows/driver for it  waiting  through it  stutters  other threads  DLL  [mod]\n");
 		std::size_t rest = 0;
 		for (const auto& row : DllRows(a_dlls, 1000)) {
-			if (row.own < 0.1 && row.calls < 0.1 && row.stutters == 0) {
+			if (row.own < 0.1 && row.calls < 0.1 && row.stutters == 0 && row.other < 0.1) {
 				++rest;
 				continue;
 			}
-			out += std::format("{:5.1f}%  {:10.2f}  {:20.1f}%  {:6.1f}%  {:9.1f}%  {:8}  {}  [{}]\n", row.own, row.ms, row.calls, row.waiting, row.through, row.stutters, row.dll, row.mod);
+			out += std::format("{:5.1f}%  {:10.2f}  {:20.1f}%  {:6.1f}%  {:9.1f}%  {:8}  {:12.1f}%  {}  [{}]\n", row.own, row.ms, row.calls, row.waiting, row.through, row.stutters, row.other, row.dll, row.mod);
 		}
 		if (rest) out += tf("Other DLLs, under 0.1% each: {}\n", rest);
 		out += "\n";
@@ -329,7 +333,9 @@ namespace Report
 		       "DLLS: time spent here makes every frame longer. The numbers are estimates from about 10 looks a second; small ones can be off.\n"
 		       "Work: the DLL's own code was running. Windows/driver for it: Windows or the graphics driver was busy for it; for an overlay or ENB that hooks\n"
 		       "the frame's Present, that is mostly the driver handing over the game's own frame, not the overlay's cost. Through it: it was somewhere in the call chain, which includes the game's own work it hooked or called.\n"
-		       "Only the main thread is looked at. Work on other threads and on the graphics card (textures, ENB effects) is not in here.\n");
+		       "Other threads: CPU time the DLL's code used on the game's other threads (its own worker threads, an upscaler's or a physics mod's threads),\n"
+		       "in percent of one CPU core; 100% is one core busy all the time. That work does not hold up the frame directly, but it takes CPU from the game.\n"
+		       "Work on the graphics card (textures, ENB effects, upscaling itself) is not in here.\n");
 		return out;
 	}
 }
