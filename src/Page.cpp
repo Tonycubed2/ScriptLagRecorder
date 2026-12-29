@@ -162,6 +162,61 @@ namespace
 			}
 		}
 
+		// (11) NPCs loading in: SPID and the other mods hooked into it
+		if (im::CollapsingHeader(Id("NPCs loading in (SPID and other hooks)", "npcs").c_str(), im::ImGuiTreeNodeFlags_DefaultOpen)) {
+			const auto npcs = Recorder::LiveNpcs();
+			if (!npcs.installed) {
+				im::TextColored(kYellow, "%s", tr("Not watched. See ScriptLagRecorder.log."));
+			} else {
+				for (const auto& s : npcs.steps) {
+					const auto text = tf("Character::{}: {}", s.name, s.hookedBy.empty() ? std::string(tr("no mod hooks it")) : tf("hooked by {}", s.hookedBy));
+					im::TextUnformatted(text.c_str());
+				}
+				if (npcs.npcs == 0) {
+					im::TextUnformatted(tr("No NPC has loaded in yet."));
+				} else {
+					const auto by = Report::HookName(npcs);
+					const auto line = tf("{} NPCs loaded in. Time in {}: {:.0f} ms on the main thread, {:.0f} ms on the game's loader threads.", npcs.npcs, by, npcs.hookMain, npcs.hookOther);
+					im::PushTextWrapPos(0.0f);
+					im::TextUnformatted(line.c_str());
+					const auto game = tf("The game's own work in the same steps (loading body, armour and weapon models): {:.0f} ms on the main thread, {:.0f} ms on loader threads.", npcs.gameMain, npcs.gameOther);
+					im::TextUnformatted(game.c_str());
+					im::PopTextWrapPos();
+					if (!npcs.frames.empty() && im::BeginTable("npcs", 7, im::ImGuiTableFlags_RowBg | im::ImGuiTableFlags_Borders | im::ImGuiTableFlags_Resizable)) {
+						im::TableSetupColumn(tr("Time"), im::ImGuiTableColumnFlags_WidthStretch, 0.8f);
+						im::TableSetupColumn(tr("Stutter"), im::ImGuiTableColumnFlags_WidthStretch, 0.8f);
+						im::TableSetupColumn(tr("NPCs"), im::ImGuiTableColumnFlags_WidthStretch, 0.5f);
+						im::TableSetupColumn(tr("Hooks, main thread"), im::ImGuiTableColumnFlags_WidthStretch, 1.0f);
+						im::TableSetupColumn(tr("Hooks, loader threads"), im::ImGuiTableColumnFlags_WidthStretch, 1.0f);
+						im::TableSetupColumn(tr("Game's loading, main thread"), im::ImGuiTableColumnFlags_WidthStretch, 1.1f);
+						im::TableSetupColumn(tr("Which NPCs"), im::ImGuiTableColumnFlags_WidthStretch, 3.0f);
+						im::TableHeadersRow();
+						for (const auto& f : npcs.frames) {
+							std::string names;
+							for (const auto& n : f.names) names += (names.empty() ? "" : ", ") + n;
+							if (f.npcs > f.names.size()) names += ", ...";
+							im::TableNextRow();
+							const auto cell = [](const std::string& a_text, bool a_red = false) {
+								im::TableNextColumn();
+								im::PushTextWrapPos(0.0f);
+								if (a_red) im::TextColored(kRed, "%s", a_text.c_str());
+								else im::TextUnformatted(a_text.c_str());
+								im::PopTextWrapPos();
+							};
+							cell(f.time);
+							cell(f.stutterMs > 0 ? tf("{:.0f} ms", f.stutterMs) : std::string(f.loading ? tr("loading screen") : "-"), f.stutterMs > 0);
+							cell(std::format("{}", f.npcs));
+							cell(tf("{:.1f} ms", f.hookMain), f.hookMain >= 5.0);
+							cell(tf("{:.1f} ms", f.hookOther));
+							cell(tf("{:.1f} ms", f.gameMain), f.gameMain >= 10.0);
+							cell(names);
+						}
+						im::EndTable();
+					}
+				}
+			}
+		}
+
 		if (!report.empty() && im::CollapsingHeader(Id("The report", "report").c_str(), im::ImGuiTreeNodeFlags_DefaultOpen)) {
 			im::PushTextWrapPos(0.0f);
 			im::TextColored(kGreen, "%s", tf("Saved: {}", path).c_str());

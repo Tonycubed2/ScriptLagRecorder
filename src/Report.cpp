@@ -207,13 +207,75 @@ namespace Report
 		out += "\n";
 		for (std::size_t i = 0; i < a_dlls.hitches.size() && i < 15; ++i) {
 			const auto& h = a_dlls.hitches[i];
-			out += tf("{}  {:6.0f} ms  {} {:.0f}%{}  [{}]{}\n", h.time, h.ms, h.dll, h.share, h.waiting ? tr(", waiting (disk, another thread or the graphics card)") : "", h.mod, h.menu ? tr("  (in a menu)") : "");
+			out += tf("{}  {:6.0f} ms  {} {:.0f}%{}  [{}]{}", h.time, h.ms, h.dll, h.share, h.waiting ? tr(", waiting (disk, another thread or the graphics card)") : "", h.mod, h.menu ? tr("  (in a menu)") : "");
+			// (11) a mod whose hook called into the game: the game is the innermost code, the mod is in the chain
+			if (!h.chain.empty() && h.chain != h.dll) out += tf("  (in the call chain: {} {:.0f}%)", h.chain, h.chainShare);
+			out += "\n";
 		}
 		if (a_dlls.frozen) out += tf("Left out, 5 seconds or longer: {}\n", a_dlls.frozen);
 		return out + "\n";
 	}
 
-	std::string Text(const Snapshot& a_data, const DllTime::Data& a_dlls, const std::string& a_now, const std::string& a_gameVersion, bool a_scripts)
+	std::vector<std::pair<std::uint32_t, double>> Stutters(const DllTime::Data& a_dlls)
+	{
+		std::vector<std::pair<std::uint32_t, double>> out;
+		for (const auto& h : a_dlls.hitches) out.emplace_back(h.frame, h.ms);
+		return out;
+	}
+
+	std::string HookName(const NpcLoad::Data& a_npcs)
+	{
+		std::string out;
+		for (const auto& s : a_npcs.steps) {
+			if (s.hookedBy.empty()) continue;
+			const std::string name = Lower(s.hookedBy).starts_with("po3_spellperkitemdistributor") ? std::string("SPID") : s.hookedBy;
+			if (out.find(name) == std::string::npos) out += (out.empty() ? "" : " + ") + name;
+		}
+		return out.empty() ? std::string(tr("the mods' hooks")) : out;
+	}
+
+	// (11) NPCs loading in
+	std::string NpcText(const NpcLoad::Data& a_npcs, const DllTime::Data& a_dlls)
+	{
+		std::string out = tr("7. NPCS LOADING IN (SPID AND OTHER MODS HOOKED THERE)\n");
+		if (!a_npcs.installed) return out + tr("Not watched. See ScriptLagRecorder.log.\n\n");
+		bool apart = true;
+		for (const auto& s : a_npcs.steps) {
+			out += tf("Character::{}: {}\n", s.name, s.hookedBy.empty() ? std::string(tr("no mod hooks it")) : tf("hooked by {}", s.hookedBy));
+			if (!s.hookedAfter.empty()) out += "   " + Wrap(tf("{} hooked it after this mod started watching; its own time is not in these numbers.", s.hookedAfter), "   ");
+			apart = apart && s.gameTimed;
+		}
+		if (a_npcs.npcs == 0) return out + tr("No NPC has loaded in yet.\n\n");
+		const auto by = HookName(a_npcs);
+		out += tf("{} NPCs loaded in. Time in {}: {:.0f} ms on the main thread, {:.0f} ms on the game's loader threads.\n", a_npcs.npcs, by, a_npcs.hookMain, a_npcs.hookOther);
+		out += tf("The game's own work in the same steps (loading body, armour and weapon models): {:.0f} ms on the main thread, {:.0f} ms on loader threads.\n",
+			a_npcs.gameMain, a_npcs.gameOther);
+		if (!apart) out += tr("(On this game version the game's own part is not timed apart: the hook time includes it.)\n");
+		out += tf("Added by the hooks to the NPCs' base forms: {} keywords, {} perks, {} spells.\n", a_npcs.keywords, a_npcs.perks, a_npcs.spells);
+		for (const auto& s : a_npcs.steps) {
+			out += tf("  {}: {} calls, {} on the main thread. Hooks {:.1f} ms main / {:.1f} ms loader threads; game {:.1f} ms main / {:.1f} ms loader. Longest in the hooks: {:.1f} ms ({})\n",
+				s.name, s.calls, s.mainCalls, s.hookMsMain, s.hookMsOther, s.gameMsMain, s.gameMsOther, s.worstMs, s.worstNpc.empty() ? "-" : s.worstNpc);
+		}
+		std::size_t withNpcs = 0;
+		for (const auto& f : a_npcs.frames) withNpcs += f.stutterMs > 0 ? 1 : 0;
+		out += tf("Stutters with NPCs loading in that frame: {} of the {} longest stutters listed in part 5.\n", withNpcs, a_dlls.hitches.size());
+		if (a_npcs.frames.empty()) return out + "\n";
+		out += tr("\nFRAMES WITH NPCS LOADING IN (stutters first, then the most time)\n");
+		for (const auto& f : a_npcs.frames) {
+			std::string names;
+			for (const auto& n : f.names) names += (names.empty() ? "" : ", ") + n;
+			if (f.npcs > f.names.size()) names += ", ...";
+			out += tf("{}  {}: {:.1f} ms on frame {} while loading {} NPCs ({})", f.time, by, f.hookMain + f.hookOther, f.frame, f.npcs, names);
+			if (f.stutterMs > 0) out += tf("  STUTTER {:.0f} ms", f.stutterMs);
+			if (f.loading) out += tr("  (loading screen)");
+			out += "\n";
+			out += tf("          hooks {:.1f} ms main thread + {:.1f} ms loader threads; game's own loading {:.1f} ms main + {:.1f} ms loader; added {} keywords, {} perks, {} spells\n",
+				f.hookMain, f.hookOther, f.gameMain, f.gameOther, f.keywords, f.perks, f.spells);
+		}
+		return out + "\n";
+	}
+
+	std::string Text(const Snapshot& a_data, const DllTime::Data& a_dlls, const NpcLoad::Data& a_npcs, const std::string& a_now, const std::string& a_gameVersion, bool a_scripts)
 	{
 		double       playSum = 0.0, loadSum = 0.0;
 		const auto   play = Sorted(a_data.totals[kPlay], playSum);
@@ -324,6 +386,7 @@ namespace Report
 				out += std::format("{:5.1f}%  {}  [{}]\n", 100.0 * load[i].held / loadSum, load[i].name, ModFor(load[i]));
 			}
 		}
+		out += (loadSum > 0 ? "\n" : "") + NpcText(a_npcs, a_dlls);
 
 		out += tr("\nHOW TO READ THIS\n"
 		       "SCRIPTS: late scripts make things happen late. They do not lower the frame rate.\n"
@@ -335,7 +398,12 @@ namespace Report
 		       "the frame's Present, that is mostly the driver handing over the game's own frame, not the overlay's cost. Through it: it was somewhere in the call chain, which includes the game's own work it hooked or called.\n"
 		       "Other threads: CPU time the DLL's code used on the game's other threads (its own worker threads, an upscaler's or a physics mod's threads),\n"
 		       "in percent of one CPU core; 100% is one core busy all the time. That work does not hold up the frame directly, but it takes CPU from the game.\n"
-		       "Work on the graphics card (textures, ENB effects, upscaling itself) is not in here.\n");
+		       "Work on the graphics card (textures, ENB effects, upscaling itself) is not in here.\n"
+		       "NPCS LOADING IN: every NPC that loads goes through two steps of the game that distributor mods hook (SPID hands out\n"
+		       "its spells, perks, keywords, items and outfits there). The time of each step is measured exactly for every NPC: the mods'\n"
+		       "hooks apart from the game's own work. Main thread time makes that frame longer. Loader-thread time runs beside the game;\n"
+		       "it makes the frame longer only when the game has to wait for that NPC. In part 5 such work can show as SkyrimSE.exe,\n"
+		       "because the innermost code is the game's own (adding the items, loading the models); the call chain names the mod.\n");
 		return out;
 	}
 }

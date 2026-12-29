@@ -254,12 +254,13 @@ namespace
 
 	struct HitchNow
 	{
-		std::map<int, std::pair<int, int>> looks;  // id -> looks, of which waiting
+		std::map<int, std::pair<int, int>> looks;    // id -> looks, of which waiting
+		std::map<int, int>                 through;  // (11) id -> looks in which it was anywhere in the call chain
 		int                                total = 0;
-		void Clear() { looks.clear(); total = 0; }
+		void Clear() { looks.clear(); through.clear(); total = 0; }
 	};
 
-	void EndHitch(HitchNow& a_now, double a_ms, bool a_menu)
+	void EndHitch(HitchNow& a_now, double a_ms, bool a_menu, std::uint32_t a_frame)
 	{
 		std::scoped_lock l(g_lock);
 		if (a_ms >= kFreezeMs) {
@@ -281,6 +282,19 @@ namespace
 		h.menu = a_menu;
 		h.share = 100.0 * topLooks / a_now.total;
 		h.waiting = topWaiting * 2 > topLooks;
+		h.frame = a_frame;
+		// (11) a mod's hook that called into the game is not the innermost code, so it is not the "busiest"; it is in the chain
+		int chain = -1, chainLooks = 0;
+		for (const auto& [id, n] : a_now.through) {
+			const auto& m = g_known[static_cast<std::size_t>(id)];
+			if (m.game || m.windows || n <= chainLooks) continue;
+			chain = id;
+			chainLooks = n;
+		}
+		if (chain >= 0) {
+			h.chain = g_known[static_cast<std::size_t>(chain)].name;
+			h.chainShare = 100.0 * chainLooks / a_now.total;
+		}
 		const auto at = std::ranges::upper_bound(g_hitches, a_ms, std::greater<>{}, &DllTime::Hitch::ms);
 		g_hitches.insert(at, std::move(h));
 		if (g_hitches.size() > kKeepHitches) g_hitches.pop_back();
@@ -336,7 +350,7 @@ namespace
 				if (valid) {
 					const auto passed = frame - lastFrame;
 					if (passed < 100) {
-						if (took >= limit && passed == 1) EndHitch(hitch, took, paused);
+						if (took >= limit && passed == 1) EndHitch(hitch, took, paused, lastFrame);
 						const double each = took / passed;
 						if (each < limit && !paused) normal += (each - normal) * 0.02;
 						std::scoped_lock l(g_lock);
@@ -374,6 +388,7 @@ namespace
 				++n.first;
 				n.second += shot.waiting;
 				++hitch.total;
+				for (const int id : seen) ++hitch.through[id];
 			}
 			std::scoped_lock l(g_lock);
 			g_stoppedTotal += shot.stoppedUs;
@@ -416,6 +431,7 @@ namespace DllTime
 	bool IsOn() { return g_on; }
 	void SetOn(bool a_on) { g_on = a_on; }
 	void SetPlaying(bool a_playing) { g_playing = a_playing; }
+	bool Playing() { return g_playing; }
 
 	void Restart()
 	{

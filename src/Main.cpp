@@ -1,4 +1,8 @@
 // Script and DLL Lag Recorder 6 (DLL time is in DllTime.cpp)
+// 11: NPCs loading in (NpcLoad.cpp): the time of the two steps of loading an NPC that SPID and other distributor mods hook
+//     (Character::ShouldBackgroundClone and Load3D), measured for every NPC, hooks apart from the game's own work, main
+//     thread apart from the loader threads, matched to the stutters. Stutters also name the mod DLL found most often in
+//     the call chain, since a hook that calls into the game shows the game as the innermost code.
 // 10: the game's other threads too: exact CPU time per thread, charged to the DLL whose code runs there ("Other threads",
 //     in percent of one CPU core). Before, a DLL working only on its own threads (an upscaler build) never showed up.
 // 6: the DLL CSV file has the "Windows/driver for it" count too (windows_driver_looks); version 4 and 5 left it out.
@@ -372,6 +376,7 @@ namespace
 	std::vector<Row>          g_rows;
 	std::vector<DllRow>       g_dllRows;
 	DllTime::Data             g_dllSums;
+	NpcLoad::Data             g_npcs;  // (11)
 	double                    g_rowMinutes = 0.0, g_rowLong = 0.0;
 	std::string               g_report, g_reportPath;
 	std::atomic<std::int64_t> g_pageSeen{ 0 };
@@ -408,7 +413,8 @@ namespace
 
 	std::string MakeReport(const std::filesystem::path& a_file)
 	{
-		const auto text = Report::Text(Copy(), DllTime::Get(), Stamp("%04d-%02d-%02d %02d:%02d:%02d"), g_game, g_status != Recorder::Status::kOpenPapyrus);
+		const auto dlls = DllTime::Get();
+		const auto text = Report::Text(Copy(), dlls, NpcLoad::Get(Report::Stutters(dlls)), Stamp("%04d-%02d-%02d %02d:%02d:%02d"), g_game, g_status != Recorder::Status::kOpenPapyrus);
 		std::ofstream(a_file, std::ios::trunc) << text;
 		return text;
 	}
@@ -423,7 +429,7 @@ namespace
 			if (name.size() > 16 && name[8] == '_' && name[15] == '_' && name.find_first_not_of("0123456789_") >= 16) sessions.insert(name.substr(0, 15));
 		}
 		while (sessions.size() > 20) {
-			for (const char* what : { "_scripts.csv", "_inside.csv", "_timeline.csv", "_slow.csv", "_dlls.csv", "_report.txt" }) {
+			for (const char* what : { "_scripts.csv", "_inside.csv", "_timeline.csv", "_slow.csv", "_dlls.csv", "_npcload.csv", "_report.txt" }) {
 				std::filesystem::remove(g_folder / (*sessions.begin() + what), ec);
 			}
 			sessions.erase(sessions.begin());
@@ -465,6 +471,17 @@ namespace
 		text = "dll,mod,work_looks,windows_driver_looks,waiting_looks,through_looks,stutters,stutter_ms,other_threads_ms\n";  // (6) windows_driver_looks, (10) other_threads_ms
 		for (const auto& u : dlls.uses) text += std::format("{},\"{}\",{},{},{},{},{},{:.0f},{:.0f}\n", u.dll, u.mod, u.own, u.calls, u.waiting, u.through, u.stutters, u.stutterMs, u.otherMs);
 		std::ofstream(path("dlls"), std::ios::trunc) << text;
+		// (11) the frames with NPCs loading in
+		const auto npcs = NpcLoad::Get(Report::Stutters(dlls));
+		text = "time,frame,stutter_ms,npcs,hook_main_ms,hook_loader_ms,game_main_ms,game_loader_ms,keywords,perks,spells,loading_screen,names\n";
+		for (const auto& f : npcs.frames) {
+			std::string names;
+			for (const auto& n : f.names) names += (names.empty() ? "" : " | ") + n;
+			std::erase(names, '"');
+			text += std::format("{},{},{:.0f},{},{:.2f},{:.2f},{:.2f},{:.2f},{},{},{},{},\"{}\"\n", f.time, f.frame, f.stutterMs, f.npcs, f.hookMain, f.hookOther, f.gameMain,
+				f.gameOther, f.keywords, f.perks, f.spells, f.loading ? 1 : 0, names);
+		}
+		std::ofstream(path("npcload"), std::ios::trunc) << text;
 	}
 
 	void Restart()
@@ -474,6 +491,7 @@ namespace
 		g_data.started = Stamp("%04d-%02d-%02d %02d:%02d:%02d");
 		g_inside.clear();
 		DllTime::Restart();
+		NpcLoad::Restart();
 	}
 
 	// everything slow (files, words, finding mods) happens on this thread, never on the game's
@@ -507,7 +525,9 @@ namespace
 					auto       list = Report::Rows(data, 12);
 					auto       sums = DllTime::Get();
 					auto       dlls = Report::DllRows(sums, 12);
+					auto       npcs = NpcLoad::Get(Report::Stutters(sums));
 					std::scoped_lock l(g_pageLock);
+					g_npcs = std::move(npcs);
 					g_rows = std::move(list);
 					g_dllRows = std::move(dlls);
 					g_dllSums = std::move(sums);
@@ -616,6 +636,12 @@ namespace Recorder
 		return g_dllRows;
 	}
 
+	NpcLoad::Data LiveNpcs()
+	{
+		std::scoped_lock l(g_pageLock);
+		return g_npcs;
+	}
+
 	void AskReport()
 	{
 		g_working = true;
@@ -646,11 +672,17 @@ namespace Recorder
 
 SKSEPluginLoad(const SKSE::LoadInterface* a_skse)
 {
-	SKSE::Init(a_skse);
+	// (11) a small trampoline for the jumps that time the game's own NPC loading apart (NpcLoad.cpp)
+	SKSE::InitInfo info{};
+	info.trampoline = true;
+	info.trampolineSize = 128;
+	SKSE::Init(a_skse, info);
 	logger::info("{} {} loading; game runtime {}", kName, kVersion, REL::Module::get().version().string());
 	SKSE::GetMessagingInterface()->RegisterListener([](SKSE::MessagingInterface::Message* a_msg) {
 		switch (a_msg->type) {
 		case SKSE::MessagingInterface::kDataLoaded:
+			// (11) after every mod has hooked at "post load" (SPID does), before any NPC loads in
+			NpcLoad::Install();
 			Start();
 			SKSE::GetTaskInterface()->AddTask([] { StartDllTime("task"); });
 			break;

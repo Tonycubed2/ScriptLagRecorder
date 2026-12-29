@@ -4,6 +4,7 @@ Finds which of your mods slow Skyrim down, and says why in plain English.
 
 - **Script lag** (things happen late): which scripts are held up, which mod they are from, why, and what usually fixes that.
 - **DLL time** (longer frames): which SKSE plugin the game's main thread is busy in, and what was busy during stutters.
+- **NPCs loading in** (11): the time SPID and other mods hooked into NPC loading take for every NPC, apart from the game's own model loading, matched to stutters.
 - Records while you play. It changes nothing in your save or in the script engine.
 
 F1 menu (SKSE Menu Framework) > Script and DLL Lag Recorder > Lag:
@@ -23,6 +24,12 @@ With Open Papyrus installed only DLL time is recorded, because Open Papyrus repl
 About 10 times a second the main thread is stopped just long enough to copy its registers and stack, then runs on. The calls
 are worked out from the copy. While a frame hangs the looks come faster, to see what caused the stutter. The numbers are
 estimates and get better the longer you play. Other threads and the graphics card are not measured.
+
+## How NPC loading is timed (version 11)
+
+The two Character vtable slots SPID hooks (ShouldBackgroundClone 0x6D, Load3D 0x6A) are wrapped at "data loaded", after every
+mod has put its hooks there, so the whole chain is timed for each NPC. On AE the game's own function is timed by itself too (a
+jump at its start, only when its first bytes are the known ones), so the hooks' time is the chain minus the game's part.
 
 ## Good to know
 

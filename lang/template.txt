@@ -7,7 +7,7 @@ language ""
 # in the same order, or the English is shown for that text. Choose the language in the F1 menu (Lag page).
 # Send the file to tonycubed2 on the Nexus page, or as a pull request on github.com/Tonycubed2/scriptlagrecorder.
 
-# DllTime.cpp:449
+# DllTime.cpp:465
 en "the game itself"
 tr ""
 
@@ -163,11 +163,83 @@ tr ""
 en "{:.2f} ms"
 tr ""
 
-# Page.cpp:165
+# Page.cpp:166
+en "NPCs loading in (SPID and other hooks)"
+tr ""
+
+# Page.cpp:169
+en "Not watched. See ScriptLagRecorder.log."
+tr ""
+
+# Page.cpp:172  (keep the {} fields as they are, in this order)
+en "Character::{}: {}"
+tr ""
+
+# Page.cpp:172
+en "no mod hooks it"
+tr ""
+
+# Page.cpp:172  (keep the {} fields as they are, in this order)
+en "hooked by {}"
+tr ""
+
+# Page.cpp:176
+en "No NPC has loaded in yet."
+tr ""
+
+# Page.cpp:179  (keep the {} fields as they are, in this order)
+en "{} NPCs loaded in. Time in {}: {:.0f} ms on the main thread, {:.0f} ms on the game's loader threads."
+tr ""
+
+# Page.cpp:182  (keep the {} fields as they are, in this order)
+en "The game's own work in the same steps (loading body, armour and weapon models): {:.0f} ms on the main thread, {:.0f} ms on loader threads."
+tr ""
+
+# Page.cpp:186
+en "Time"
+tr ""
+
+# Page.cpp:187
+en "Stutter"
+tr ""
+
+# Page.cpp:188
+en "NPCs"
+tr ""
+
+# Page.cpp:189
+en "Hooks, main thread"
+tr ""
+
+# Page.cpp:190
+en "Hooks, loader threads"
+tr ""
+
+# Page.cpp:191
+en "Game's loading, main thread"
+tr ""
+
+# Page.cpp:192
+en "Which NPCs"
+tr ""
+
+# Page.cpp:207  (keep the {} fields as they are, in this order)
+en "{:.0f} ms"
+tr ""
+
+# Page.cpp:207
+en "loading screen"
+tr ""
+
+# Page.cpp:209  (keep the {} fields as they are, in this order)
+en "{:.1f} ms"
+tr ""
+
+# Page.cpp:220
 en "The report"
 tr ""
 
-# Page.cpp:167  (keep the {} fields as they are, in this order)
+# Page.cpp:222  (keep the {} fields as they are, in this order)
 en "Saved: {}"
 tr ""
 
@@ -328,7 +400,7 @@ en ", {:.1f} a minute"
 tr ""
 
 # Report.cpp:210  (keep the {} fields as they are, in this order)
-en "{}  {:6.0f} ms  {} {:.0f}%{}  [{}]{}\n"
+en "{}  {:6.0f} ms  {} {:.0f}%{}  [{}]{}"
 tr ""
 
 # Report.cpp:210
@@ -340,138 +412,210 @@ en "  (in a menu)"
 tr ""
 
 # Report.cpp:212  (keep the {} fields as they are, in this order)
+en "  (in the call chain: {} {:.0f}%)"
+tr ""
+
+# Report.cpp:215  (keep the {} fields as they are, in this order)
 en "Left out, 5 seconds or longer: {}\n"
 tr ""
 
-# Report.cpp:224  (keep the {} fields as they are, in this order)
-en "SCRIPT AND DLL LAG REPORT\nMade {} by {} {}, game {}. Recording since {}.\n"
-tr ""
-
-# Report.cpp:226  (keep the {} fields as they are, in this order)
-en "Recorded: {} of play, {} of loading (loading screens and the 45 seconds after each).\n\n"
-tr ""
-
-# Report.cpp:229  (keep the {} fields as they are, in this order)
-en "Recorded: {} of play (the DLL recording; with Open Papyrus the script recording does not run).\n\n"
-tr ""
-
-# Report.cpp:232
-en "1. THE SHORT ANSWER\n"
-tr ""
-
 # Report.cpp:234
-en "Scripts: not recorded, because Open Papyrus replaces the script engine.\n"
-tr ""
-
-# Report.cpp:236
-en "Scripts: not enough play yet. Play 10 minutes or more, with a fight and a town, then make the report again.\n"
+en "the mods' hooks"
 tr ""
 
 # Report.cpp:240
-en "Scripts keep up well."
+en "7. NPCS LOADING IN (SPID AND OTHER MODS HOOKED THERE)\n"
 tr ""
 
-# Report.cpp:240
-en "Scripts fall behind now and then."
+# Report.cpp:241
+en "Not watched. See ScriptLagRecorder.log.\n\n"
 tr ""
 
-# Report.cpp:240
-en "Scripts fall behind a lot. Expect late or missed events."
+# Report.cpp:244  (keep the {} fields as they are, in this order)
+en "Character::{}: {}\n"
 tr ""
 
-# Report.cpp:241  (keep the {} fields as they are, in this order)
-en "{}\nOn average {:.0f} scripts were waiting. More than 40 were waiting for {:.0f}% of the play time (most at once: {}).\n"
+# Report.cpp:245  (keep the {} fields as they are, in this order)
+en "{} hooked it after this mod started watching; its own time is not in these numbers."
 tr ""
 
-# Report.cpp:248  (keep the {} fields as they are, in this order)
-en "Biggest: {}.\n"
+# Report.cpp:248
+en "No NPC has loaded in yet.\n\n"
 tr ""
 
-# Report.cpp:249
-en "(3% and 12% are this mod's own rough marks, not official limits.)\n"
+# Report.cpp:250  (keep the {} fields as they are, in this order)
+en "{} NPCs loaded in. Time in {}: {:.0f} ms on the main thread, {:.0f} ms on the game's loader threads.\n"
 tr ""
 
-# Report.cpp:257  (keep the {} fields as they are, in this order)
-en "{}{} ({:.1f}%, {:.1f} ms of every frame)"
+# Report.cpp:251  (keep the {} fields as they are, in this order)
+en "The game's own work in the same steps (loading body, armour and weapon models): {:.0f} ms on the main thread, {:.0f} ms on loader threads.\n"
 tr ""
 
-# Report.cpp:259
-en "DLLs: no mod's DLL used 1% or more of the main thread's time.\n"
+# Report.cpp:253
+en "(On this game version the game's own part is not timed apart: the hook time includes it.)\n"
 tr ""
 
-# Report.cpp:259  (keep the {} fields as they are, in this order)
-en "DLLs using the most time: {}.\n"
+# Report.cpp:254  (keep the {} fields as they are, in this order)
+en "Added by the hooks to the NPCs' base forms: {} keywords, {} perks, {} spells.\n"
 tr ""
 
-# Report.cpp:264
-en "2. WAITING PER MOD, DURING PLAY\n"
+# Report.cpp:256  (keep the {} fields as they are, in this order)
+en "  {}: {} calls, {} on the main thread. Hooks {:.1f} ms main / {:.1f} ms loader threads; game {:.1f} ms main / {:.1f} ms loader. Longest in the hooks: {:.1f} ms ({})\n"
+tr ""
+
+# Report.cpp:261  (keep the {} fields as they are, in this order)
+en "Stutters with NPCs loading in that frame: {} of the {} longest stutters listed in part 5.\n"
+tr ""
+
+# Report.cpp:263
+en "\nFRAMES WITH NPCS LOADING IN (stutters first, then the most time)\n"
+tr ""
+
+# Report.cpp:268  (keep the {} fields as they are, in this order)
+en "{}  {}: {:.1f} ms on frame {} while loading {} NPCs ({})"
+tr ""
+
+# Report.cpp:269  (keep the {} fields as they are, in this order)
+en "  STUTTER {:.0f} ms"
+tr ""
+
+# Report.cpp:270
+en "  (loading screen)"
 tr ""
 
 # Report.cpp:272  (keep the {} fields as they are, in this order)
-en "{:5.1f}%  all other mods together\n\n"
-tr ""
-
-# Report.cpp:274
-en "3. PROBLEM SCRIPTS, DURING PLAY\n"
+en "          hooks {:.1f} ms main thread + {:.1f} ms loader threads; game's own loading {:.1f} ms main + {:.1f} ms loader; added {} keywords, {} perks, {} spells\n"
 tr ""
 
 # Report.cpp:286  (keep the {} fields as they are, in this order)
-en "   Mod:    {}\n"
+en "SCRIPT AND DLL LAG REPORT\nMade {} by {} {}, game {}. Recording since {}.\n"
 tr ""
 
-# Report.cpp:296  (keep the {} fields as they are, in this order)
-en "1 script: {}{}"
+# Report.cpp:288  (keep the {} fields as they are, in this order)
+en "Recorded: {} of play, {} of loading (loading screens and the 45 seconds after each).\n\n"
 tr ""
 
-# Report.cpp:297  (keep the {} fields as they are, in this order)
-en "at least {} scripts: {}{}"
+# Report.cpp:291  (keep the {} fields as they are, in this order)
+en "Recorded: {} of play (the DLL recording; with Open Papyrus the script recording does not run).\n\n"
 tr ""
 
-# Report.cpp:298  (keep the {} fields as they are, in this order)
-en "{} scripts: {}{}"
+# Report.cpp:294
+en "1. THE SHORT ANSWER\n"
 tr ""
 
-# Report.cpp:299
-en "   Used by: "
+# Report.cpp:296
+en "Scripts: not recorded, because Open Papyrus replaces the script engine.\n"
 tr ""
 
-# Report.cpp:302  (keep the {} fields as they are, in this order)
-en "   Share:  {:.1f}% of all waiting; something of it was always waiting for {:.0f}% of the play time\n"
+# Report.cpp:298
+en "Scripts: not enough play yet. Play 10 minutes or more, with a fight and a town, then make the report again.\n"
+tr ""
+
+# Report.cpp:302
+en "Scripts keep up well."
+tr ""
+
+# Report.cpp:302
+en "Scripts fall behind now and then."
+tr ""
+
+# Report.cpp:302
+en "Scripts fall behind a lot. Expect late or missed events."
 tr ""
 
 # Report.cpp:303  (keep the {} fields as they are, in this order)
+en "{}\nOn average {:.0f} scripts were waiting. More than 40 were waiting for {:.0f}% of the play time (most at once: {}).\n"
+tr ""
+
+# Report.cpp:310  (keep the {} fields as they are, in this order)
+en "Biggest: {}.\n"
+tr ""
+
+# Report.cpp:311
+en "(3% and 12% are this mod's own rough marks, not official limits.)\n"
+tr ""
+
+# Report.cpp:319  (keep the {} fields as they are, in this order)
+en "{}{} ({:.1f}%, {:.1f} ms of every frame)"
+tr ""
+
+# Report.cpp:321
+en "DLLs: no mod's DLL used 1% or more of the main thread's time.\n"
+tr ""
+
+# Report.cpp:321  (keep the {} fields as they are, in this order)
+en "DLLs using the most time: {}.\n"
+tr ""
+
+# Report.cpp:326
+en "2. WAITING PER MOD, DURING PLAY\n"
+tr ""
+
+# Report.cpp:334  (keep the {} fields as they are, in this order)
+en "{:5.1f}%  all other mods together\n\n"
+tr ""
+
+# Report.cpp:336
+en "3. PROBLEM SCRIPTS, DURING PLAY\n"
+tr ""
+
+# Report.cpp:348  (keep the {} fields as they are, in this order)
+en "   Mod:    {}\n"
+tr ""
+
+# Report.cpp:358  (keep the {} fields as they are, in this order)
+en "1 script: {}{}"
+tr ""
+
+# Report.cpp:359  (keep the {} fields as they are, in this order)
+en "at least {} scripts: {}{}"
+tr ""
+
+# Report.cpp:360  (keep the {} fields as they are, in this order)
+en "{} scripts: {}{}"
+tr ""
+
+# Report.cpp:361
+en "   Used by: "
+tr ""
+
+# Report.cpp:364  (keep the {} fields as they are, in this order)
+en "   Share:  {:.1f}% of all waiting; something of it was always waiting for {:.0f}% of the play time\n"
+tr ""
+
+# Report.cpp:365  (keep the {} fields as they are, in this order)
 en "   Runs:   {} ({:.1f} a minute), longest {:.1f} s, {} over 1 second\n"
 tr ""
 
-# Report.cpp:305  (keep the {} fields as they are, in this order)
+# Report.cpp:367  (keep the {} fields as they are, in this order)
 en "   Waited: {:.0f}% for the game to answer, {:.0f}% behind another script, {:.0f}% to begin\n"
 tr ""
 
-# Report.cpp:306
+# Report.cpp:368
 en "   Why:    "
 tr ""
 
-# Report.cpp:307
+# Report.cpp:369
 en "   Fix:    "
 tr ""
 
-# Report.cpp:312
+# Report.cpp:374
 en "4. LONGEST SINGLE WAITS\n"
 tr ""
 
-# Report.cpp:313
+# Report.cpp:375
 en "None over 1 second.\n"
 tr ""
 
-# Report.cpp:316
+# Report.cpp:378
 en "  (loading)"
 tr ""
 
-# Report.cpp:322
+# Report.cpp:384
 en "6. AROUND LOADING SCREENS (a long line here is normal)\n"
 tr ""
 
-# Report.cpp:328
-en "\nHOW TO READ THIS\nSCRIPTS: late scripts make things happen late. They do not lower the frame rate.\nWaiting is time a script was held up, not computer time. Several scripts wait at once, so the shares matter, not the seconds.\nPauses a script asks for itself (Utility.Wait) are not counted. The fixes are general advice from the numbers; the scripts themselves were not read.\nSend a mod's part of this report to its author. Scripts marked Skyrim are often called by a mod.\nDLLS: time spent here makes every frame longer. The numbers are estimates from about 10 looks a second; small ones can be off.\nWork: the DLL's own code was running. Windows/driver for it: Windows or the graphics driver was busy for it; for an overlay or ENB that hooks\nthe frame's Present, that is mostly the driver handing over the game's own frame, not the overlay's cost. Through it: it was somewhere in the call chain, which includes the game's own work it hooked or called.\nOther threads: CPU time the DLL's code used on the game's other threads (its own worker threads, an upscaler's or a physics mod's threads),\nin percent of one CPU core; 100% is one core busy all the time. That work does not hold up the frame directly, but it takes CPU from the game.\nWork on the graphics card (textures, ENB effects, upscaling itself) is not in here.\n"
+# Report.cpp:391
+en "\nHOW TO READ THIS\nSCRIPTS: late scripts make things happen late. They do not lower the frame rate.\nWaiting is time a script was held up, not computer time. Several scripts wait at once, so the shares matter, not the seconds.\nPauses a script asks for itself (Utility.Wait) are not counted. The fixes are general advice from the numbers; the scripts themselves were not read.\nSend a mod's part of this report to its author. Scripts marked Skyrim are often called by a mod.\nDLLS: time spent here makes every frame longer. The numbers are estimates from about 10 looks a second; small ones can be off.\nWork: the DLL's own code was running. Windows/driver for it: Windows or the graphics driver was busy for it; for an overlay or ENB that hooks\nthe frame's Present, that is mostly the driver handing over the game's own frame, not the overlay's cost. Through it: it was somewhere in the call chain, which includes the game's own work it hooked or called.\nOther threads: CPU time the DLL's code used on the game's other threads (its own worker threads, an upscaler's or a physics mod's threads),\nin percent of one CPU core; 100% is one core busy all the time. That work does not hold up the frame directly, but it takes CPU from the game.\nWork on the graphics card (textures, ENB effects, upscaling itself) is not in here.\nNPCS LOADING IN: every NPC that loads goes through two steps of the game that distributor mods hook (SPID hands out\nits spells, perks, keywords, items and outfits there). The time of each step is measured exactly for every NPC: the mods'\nhooks apart from the game's own work. Main thread time makes that frame longer. Loader-thread time runs beside the game;\nit makes the frame longer only when the game has to wait for that NPC. In part 5 such work can show as SkyrimSE.exe,\nbecause the innermost code is the game's own (adding the items, loading the models); the call chain names the mod.\n"
 tr ""
 

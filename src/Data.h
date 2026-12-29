@@ -7,8 +7,9 @@
 
 #include "DllTime.h"
 #include "Lang.h"
+#include "NpcLoad.h"
 
-inline constexpr int kVersion = 10;
+inline constexpr int kVersion = 11;
 inline constexpr const char* kName = "Script and DLL Lag Recorder";
 
 enum Kind : std::uint32_t { kStart, kTurn, kLocked, kOther, kSleep, kKinds };
@@ -77,7 +78,11 @@ inline double Held(const std::array<double, kKinds>& a_ms) { return a_ms[kStart]
 
 namespace Report
 {
-	std::string         Text(const Snapshot& a_data, const DllTime::Data& a_dlls, const std::string& a_now, const std::string& a_gameVersion, bool a_scripts);
+	std::string         Text(const Snapshot& a_data, const DllTime::Data& a_dlls, const NpcLoad::Data& a_npcs, const std::string& a_now, const std::string& a_gameVersion, bool a_scripts);
+	// (11) the stutters' frame numbers and lengths, to match NPC loads to them
+	std::vector<std::pair<std::uint32_t, double>> Stutters(const DllTime::Data& a_dlls);
+	// (11) "SPID" for po3_SpellPerkItemDistributor.dll, else the DLL's name; "the mods' hooks" when none
+	std::string HookName(const NpcLoad::Data& a_npcs);
 	std::vector<DllRow> DllRows(const DllTime::Data& a_dlls, std::size_t a_count);
 	std::vector<Row> Rows(const Snapshot& a_data, std::size_t a_count);
 }
@@ -103,6 +108,7 @@ namespace Recorder
 	std::string           LastReport(std::string& a_path);
 	std::vector<Row>      LiveRows(double& a_playMinutes, double& a_longLinePct);
 	std::vector<DllRow>   LiveDlls(DllTime::Data& a_sums);
+	NpcLoad::Data         LiveNpcs();  // (11)
 	void                  PageShown();
 	std::filesystem::path Folder();
 }

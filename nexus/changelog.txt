@@ -1,3 +1,10 @@
+Version 11
+- New: NPCs loading in. Every NPC that loads goes through two steps of the game that SPID (Spell Perk Item Distributor) and other distributor mods hook: Character::ShouldBackgroundClone, where SPID hands out its spells, perks, keywords, items and outfits, and Character::Load3D, where SPID puts on distributed outfits before the game loads the models. Both steps are now timed exactly for every NPC: the mods' hooks apart from the game's own work (loading body, armour and weapon models), main thread apart from the game's loader threads.
+- New section on the F1 page and part 7 of the report: which DLL hooks each step, total time, and the frames with NPCs loading in, stutters first, like "SPID: 14.2 ms on frame 81234 while loading 6 NPCs (Bandit, ...)". Also how many keywords, perks and spells the hooks added. New file ..._npcload.csv.
+- Stutters now also name the mod DLL found most often in the call chain ("in the call chain: ..."). A hook that calls into the game shows the game as the innermost code, so before, such a stutter was charged to SkyrimSE.exe only.
+- Why version 10 did not show SPID: its looks name the innermost code, which during SPID's work is mostly the game's own (adding items, loading the armour models), and SPID's work for NPCs loaded in the background runs on the game's loader threads, not the main thread.
+- Russian translation updated for the new texts.
+
 Version 10
 - New: the game's other threads are measured too. Version 9 only watched the main thread, so a DLL that works on its own threads (for example some upscaler builds) never showed up in the DLL table.
 - New column "Other threads" (F1 page, report and the DLL CSV file as other_threads_ms): the CPU time a DLL's code used on the game's other threads, in percent of one CPU core (100% = one core busy all the time). The time per thread is exact (Windows' cycle count); 4 times a second, each thread that used CPU is looked at once to see whose code is running there.

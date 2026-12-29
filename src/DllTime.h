@@ -28,6 +28,9 @@ namespace DllTime
 		double      share = 0;        // of the looks in this stutter
 		bool        waiting = false;
 		bool        menu = false;     // a menu that pauses the game was open
+		std::uint32_t frame = 0;      // (11) the game's frame number of the stutter (to match NPC loads to it)
+		std::string chain;            // (11) the mod DLL most often anywhere in the call chain during it (not the game)
+		double      chainShare = 0;   // (11) of the looks in this stutter
 	};
 
 	struct Data
@@ -46,6 +49,7 @@ namespace DllTime
 	bool IsOn();
 	void SetOn(bool a_on);
 	void SetPlaying(bool a_playing);  // false: main menu, loading screen
+	bool Playing();                   // (11)
 	void Restart();
 	Data Get();        // finds mod names: never on a game thread
 }
