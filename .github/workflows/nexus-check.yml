@@ -1,0 +1,36 @@
+name: Check Nexus changelogs
+
+# Manual, read only: shows (as notices on the run page) the changelog entries and the files Nexus has for this mod.
+# Changes nothing on Nexus.
+on:
+  workflow_dispatch:
+    inputs:
+      versions:
+        description: "Versions to show in full, space-separated"
+        required: false
+        default: ""
+
+permissions:
+  contents: read
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    environment: nexus
+    steps:
+      - name: Read changelogs
+        env:
+          KEY: ${{ secrets.NEXUSMODS_API_KEY }}
+          PAGE: skyrimspecialedition/mods/203822
+          VERSIONS: ${{ inputs.versions }}
+        run: |
+          get() { curl -sS -o "$2" -w '%{http_code}' -H "apikey: $KEY" -H "User-Agent: tonycubed2-release" "https://api.nexusmods.com/v1/games/$PAGE$1"; }
+          code=$(get /changelogs.json cl.json)
+          echo "::notice::HTTP $code, versions with entries: $(jq -r 'keys | join(", ")' cl.json | head -c 600)"
+          for v in $VERSIONS; do
+            echo "::notice::$v: $(jq -r --arg v "$v" '.[$v] // [] | "\(length) lines"' cl.json)"
+            jq -r --arg v "$v" '.[$v] // [] | .[]' cl.json | cut -c1-110 | sed 's/^/    /'
+          done
+          get .json mod.json > /dev/null; echo "::notice::mod version on Nexus: $(jq -r .version mod.json)"
+          get /files.json files.json > /dev/null
+          jq -r '.files[] | "\(.file_id) | \(.category_name) | \(.name) | version \(.version) | \(.uploaded_time)"' files.json | tail -12 | while read -r line; do echo "FILE $line"; done
