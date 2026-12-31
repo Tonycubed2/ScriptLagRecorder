@@ -10,6 +10,11 @@ on:
         required: false
         default: ""
 
+      verify:
+        description: "One version: is the changelog from this repository complete on Nexus?"
+        required: false
+        default: ""
+
 permissions:
   contents: read
 
@@ -34,3 +39,53 @@ jobs:
           get .json mod.json > /dev/null; echo "::notice::mod version on Nexus: $(jq -r .version mod.json)"
           get /files.json files.json > /dev/null
           jq -r '.files[] | "\(.file_id) | \(.category_name) | \(.name) | version \(.version) | \(.uploaded_time)"' files.json | tail -12 | while read -r line; do echo "FILE $line"; done
+
+      - name: Check out main
+        if: inputs.verify != ''
+        uses: actions/checkout@v4
+
+      - name: Text of the version to verify
+        if: inputs.verify != ''
+        id: t
+        env:
+          V: ${{ inputs.verify }}
+        run: |
+          { echo "text<<CHANGELOG_EOF"; tr -d '\r' < "nexus/changelog.txt"; echo; echo "CHANGELOG_EOF"; } >> "$GITHUB_OUTPUT"
+
+      - name: Check the changelog on Nexus
+        if: inputs.verify != ''
+        env:
+          KEY: ${{ secrets.NEXUSMODS_API_KEY }}
+          MOD_ID: "7318624476206"
+          VERSION: ${{ inputs.verify }}
+          TEXT: ${{ steps.t.outputs.text }}
+        shell: python3 {0}
+        run: |
+          import html, json, os, re, sys, time, urllib.error, urllib.request
+          mod, ver, text = os.environ["MOD_ID"].strip(), os.environ["VERSION"].strip(), os.environ["TEXT"].replace("\r", "")
+          # only this version's part when the text holds the whole history
+          parts = re.split(r"(?im)^(?=(?:version|v) ?\d[\w.]*(?: *:? *$| *:? *[(-]))", text)
+          if len(parts) > 2:
+              text = next((p for p in parts if re.match(r"(?i)(?:version|v) ?" + re.escape(ver) + r"(?![\w.])", p)), text)
+          text = text.strip()
+          if not text:
+              print("::notice::No changelog text for version " + ver); sys.exit(0)
+          def call(url, body=None):
+              r = urllib.request.Request("https://api.nexusmods.com" + url, data=json.dumps(body).encode() if body else None,
+                  headers={"apikey": os.environ["KEY"], "Content-Type": "application/json", "User-Agent": "tonycubed2-release"})
+              try:
+                  with urllib.request.urlopen(r, timeout=60) as a: return a.status, a.read().decode()
+              except urllib.error.HTTPError as e: return e.code, e.read().decode(errors="replace")
+          def norm(s): return re.sub(r"\s+", " ", html.unescape(s)).strip()
+          def there():
+              game = {110: "skyrim", 130: "newvegas", 1151: "fallout4", 1704: "skyrimspecialedition", 4187: "starfield"}[int(mod) >> 32]
+              code, a = call("/v1/games/%s/mods/%d/changelogs.json" % (game, int(mod) & 0xFFFFFFFF))
+              if code != 200: print("Reading the changelogs: HTTP %s %s" % (code, a[:200])); return None
+              a = json.loads(a) or {}
+              have = {norm(x) for x in a.get(ver, [])} if isinstance(a, dict) else set()
+              return all(norm(x) in have for x in text.split("\n") if norm(x))
+          for i in range(9):
+              if there():
+                  print("::notice::Changelog for version " + ver + " is on Nexus"); sys.exit(0)
+              time.sleep(10)
+          print("::error::The file is uploaded, but Nexus does not show the changelog for version " + ver + ". Add it by hand on the mod page (do not run this again)."); sys.exit(1)
