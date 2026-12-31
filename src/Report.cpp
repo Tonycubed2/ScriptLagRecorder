@@ -291,6 +291,11 @@ namespace Report
 			out += tf("Recorded: {} of play (the DLL recording; with Open Papyrus the script recording does not run).\n\n", Minutes(a_dlls.secs));
 		}
 
+		// (12) people read the shares as CPU use
+		const bool        keepUp = secs >= 120 && a_data.longLine[kPlay] < 0.03 * secs;
+		const std::string shareNote = std::string(tr("These are shares of script waiting, not CPU or FPS.")) + "\n" +
+		                              (keepUp ? std::string(tr("Scripts keep up, so these shares do not matter.")) + "\n" : std::string{});
+
 		out += tr("1. THE SHORT ANSWER\n");
 		if (!a_scripts) {
 			out += tr("Scripts: not recorded, because Open Papyrus replaces the script engine.\n");
@@ -307,7 +312,7 @@ namespace Report
 				const double share = 100.0 * perMod[i].second / playSum;
 				if (share >= 5.0) top += std::format("{}{} ({:.0f}%)", top.empty() ? "" : ", ", perMod[i].first, share);
 			}
-			if (!top.empty()) out += tf("Biggest: {}.\n", top);
+			if (!top.empty()) out += tf("Biggest: {}.\n", top) + shareNote;
 			out += tr("(3% and 12% are this mod's own rough marks, not official limits.)\n");
 		}
 		if (a_dlls.looks >= 600) {
@@ -323,7 +328,7 @@ namespace Report
 		out += "\n";
 
 		if (playSum > 0) {
-			out += tr("2. WAITING PER MOD, DURING PLAY\n");
+			out += tr("2. WAITING PER MOD, DURING PLAY\n") + shareNote;
 			const auto list = PerMod(play);
 			double rest = 0.0;
 			for (std::size_t i = 0; i < list.size(); ++i) {

@@ -11,27 +11,35 @@ language ""
 en "the game itself"
 tr "сама игра"
 
-# ModNames.cpp:107
-en "Data folder (loose file)"
-tr "папка Data (отдельные файлы)"
+# ModNames.cpp:126  (keep the {} fields as they are, in this order)
+en "SkyUI mod menus (files from {})"
+tr "Меню модов SkyUI (файлы из {})"
 
-# ModNames.cpp:107
-en "not found"
-tr "не найдено"
+# ModNames.cpp:126  (keep the {} fields as they are, in this order)
+en "SkyUI (files from {})"
+tr "SkyUI (файлы из {})"
 
-# ModNames.cpp:120
-en "Skyrim (a loose copy in the Data folder)"
-tr "Skyrim (отдельные файлы в папке Data)"
-
-# ModNames.cpp:120
-en "Skyrim (base game)"
-tr "Skyrim (базовая игра)"
-
-# ModNames.cpp:141
+# ModNames.cpp:143
 en "Data folder"
 tr "папка Data"
 
-# ModNames.cpp:151  (keep the {} fields as they are, in this order)
+# ModNames.cpp:147
+en "Data folder (loose file)"
+tr "папка Data (отдельные файлы)"
+
+# ModNames.cpp:147
+en "not found"
+tr "не найдено"
+
+# ModNames.cpp:148
+en "Skyrim (a loose copy in the Data folder)"
+tr "Skyrim (отдельные файлы в папке Data)"
+
+# ModNames.cpp:148
+en "Skyrim (base game)"
+tr "Skyrim (базовая игра)"
+
+# ModNames.cpp:179  (keep the {} fields as they are, in this order)
 en "in the folder {}"
 tr "в папке {}"
 
@@ -104,142 +112,150 @@ en "Nothing yet. Play for a few minutes."
 tr "Пока пусто. Поиграйте несколько минут."
 
 # Page.cpp:107
+en "These are shares of script waiting, not CPU or FPS."
+tr "Это доли времени ожидания скриптов, а не процессор и не FPS."
+
+# Page.cpp:108
+en "Scripts keep up, so these shares do not matter."
+tr "Скрипты успевают, поэтому эти доли не важны."
+
+# Page.cpp:111
 en "Script"
 tr "Скрипт"
 
-# Page.cpp:108
+# Page.cpp:112
 en "Mod"
 tr "Мод"
 
-# Page.cpp:109
+# Page.cpp:113
 en "Waiting"
 tr "Ожидание"
 
-# Page.cpp:110
+# Page.cpp:114
 en "Runs a minute"
 tr "Запусков в минуту"
 
-# Page.cpp:111
+# Page.cpp:115
 en "Longest"
 tr "Самый долгий"
 
-# Page.cpp:112
+# Page.cpp:116
 en "Why"
 tr "Причина"
 
-# Page.cpp:126  (keep the {} fields as they are, in this order)
+# Page.cpp:130  (keep the {} fields as they are, in this order)
 en "{:.1f} s"
 tr "{:.1f} с"
 
-# Page.cpp:133
+# Page.cpp:137
 en "DLLs using the most time"
 tr "Больше всех времени занимают"
 
-# Page.cpp:137
+# Page.cpp:141
 en "DLL"
 tr "DLL"
 
-# Page.cpp:139
+# Page.cpp:143
 en "Work"
 tr "Работа"
 
-# Page.cpp:140
+# Page.cpp:144
 en "Of every frame"
 tr "Доля каждого кадра"
 
-# Page.cpp:141
+# Page.cpp:145
 en "Windows/driver for it"
 tr "Windows/драйвер для неё"
 
-# Page.cpp:142
+# Page.cpp:146
 en "Busiest in stutters"
 tr "Самые загруженные при затыках"
 
-# Page.cpp:143
+# Page.cpp:147
 en "Other threads"
 tr "Другие потоки"
 
-# Page.cpp:156  (keep the {} fields as they are, in this order)
+# Page.cpp:160  (keep the {} fields as they are, in this order)
 en "{:.2f} ms"
 tr "{:.2f} мс"
 
-# Page.cpp:166
+# Page.cpp:170
 en "NPCs loading in (SPID and other hooks)"
 tr "Загрузка NPC (SPID и другие перехваты)"
 
-# Page.cpp:169
+# Page.cpp:173
 en "Not watched. See ScriptLagRecorder.log."
 tr "Не отслеживается. См. ScriptLagRecorder.log."
 
-# Page.cpp:172  (keep the {} fields as they are, in this order)
+# Page.cpp:176  (keep the {} fields as they are, in this order)
 en "Character::{}: {}"
 tr "Character::{}: {}"
 
-# Page.cpp:172
+# Page.cpp:176
 en "no mod hooks it"
 tr "ни один мод не перехватывает"
 
-# Page.cpp:172  (keep the {} fields as they are, in this order)
+# Page.cpp:176  (keep the {} fields as they are, in this order)
 en "hooked by {}"
 tr "перехватывает {}"
 
-# Page.cpp:176
+# Page.cpp:180
 en "No NPC has loaded in yet."
 tr "Ещё ни один NPC не загрузился."
 
-# Page.cpp:179  (keep the {} fields as they are, in this order)
+# Page.cpp:183  (keep the {} fields as they are, in this order)
 en "{} NPCs loaded in. Time in {}: {:.0f} ms on the main thread, {:.0f} ms on the game's loader threads."
 tr "Загружено NPC: {}. Время в {}: {:.0f} мс в главном потоке, {:.0f} мс в потоках загрузки игры."
 
-# Page.cpp:182  (keep the {} fields as they are, in this order)
+# Page.cpp:186  (keep the {} fields as they are, in this order)
 en "The game's own work in the same steps (loading body, armour and weapon models): {:.0f} ms on the main thread, {:.0f} ms on loader threads."
 tr "Собственная работа игры в тех же шагах (загрузка моделей тела, брони и оружия): {:.0f} мс в главном потоке, {:.0f} мс в потоках загрузки."
 
-# Page.cpp:186
+# Page.cpp:190
 en "Time"
 tr "Время"
 
-# Page.cpp:187
+# Page.cpp:191
 en "Stutter"
 tr "Фриз"
 
-# Page.cpp:188
+# Page.cpp:192
 en "NPCs"
 tr "NPC"
 
-# Page.cpp:189
+# Page.cpp:193
 en "Hooks, main thread"
 tr "Перехваты, главный поток"
 
-# Page.cpp:190
+# Page.cpp:194
 en "Hooks, loader threads"
 tr "Перехваты, потоки загрузки"
 
-# Page.cpp:191
+# Page.cpp:195
 en "Game's loading, main thread"
 tr "Загрузка игрой, главный поток"
 
-# Page.cpp:192
+# Page.cpp:196
 en "Which NPCs"
 tr "Какие NPC"
 
-# Page.cpp:207  (keep the {} fields as they are, in this order)
+# Page.cpp:211  (keep the {} fields as they are, in this order)
 en "{:.0f} ms"
 tr "{:.0f} мс"
 
-# Page.cpp:207
+# Page.cpp:211
 en "loading screen"
 tr "экран загрузки"
 
-# Page.cpp:209  (keep the {} fields as they are, in this order)
+# Page.cpp:213  (keep the {} fields as they are, in this order)
 en "{:.1f} ms"
 tr "{:.1f} мс"
 
-# Page.cpp:220
+# Page.cpp:224
 en "The report"
 tr "Отчёт"
 
-# Page.cpp:222  (keep the {} fields as they are, in this order)
+# Page.cpp:226  (keep the {} fields as they are, in this order)
 en "Saved: {}"
 tr "Сохранено: {}"
 
@@ -499,123 +515,123 @@ tr "Записано: {} игры, {} загрузки (экраны загру�
 en "Recorded: {} of play (the DLL recording; with Open Papyrus the script recording does not run).\n\n"
 tr "Записано: {} игры (запись DLL; с Open Papyrus запись скриптов не ведётся).\n\n"
 
-# Report.cpp:294
+# Report.cpp:299
 en "1. THE SHORT ANSWER\n"
 tr "1. КРАТКИЙ ОТВЕТ\n"
 
-# Report.cpp:296
+# Report.cpp:301
 en "Scripts: not recorded, because Open Papyrus replaces the script engine.\n"
 tr "Скрипты: не записано, потому что Open Papyrus подменяет движок скриптов.\n"
 
-# Report.cpp:298
+# Report.cpp:303
 en "Scripts: not enough play yet. Play 10 minutes or more, with a fight and a town, then make the report again.\n"
 tr "Скрипты: игры пока мало. Играйте 10 минут и больше, с боем и в городе, затем сделайте отчёт снова.\n"
 
-# Report.cpp:302
+# Report.cpp:307
 en "Scripts keep up well."
 tr "Скрипты справляются хорошо."
 
-# Report.cpp:302
+# Report.cpp:307
 en "Scripts fall behind now and then."
 tr "Скрипты иногда отстают."
 
-# Report.cpp:302
+# Report.cpp:307
 en "Scripts fall behind a lot. Expect late or missed events."
 tr "Скрипты сильно отстают. Ждите опозданий или пропусков событий."
 
-# Report.cpp:303  (keep the {} fields as they are, in this order)
+# Report.cpp:308  (keep the {} fields as they are, in this order)
 en "{}\nOn average {:.0f} scripts were waiting. More than 40 were waiting for {:.0f}% of the play time (most at once: {}).\n"
 tr "{}\nВ среднем ожидали {:.0f} скриптов. Больше 40 ждали {:.0f}% игрового времени (максимум сразу: {}).\n"
 
-# Report.cpp:310  (keep the {} fields as they are, in this order)
+# Report.cpp:315  (keep the {} fields as they are, in this order)
 en "Biggest: {}.\n"
 tr "Крупнейший: {}.\n"
 
-# Report.cpp:311
+# Report.cpp:316
 en "(3% and 12% are this mod's own rough marks, not official limits.)\n"
 tr "(3% и 12% — собственные ориентиры этого мода, а не официальные пределы.)\n"
 
-# Report.cpp:319  (keep the {} fields as they are, in this order)
+# Report.cpp:324  (keep the {} fields as they are, in this order)
 en "{}{} ({:.1f}%, {:.1f} ms of every frame)"
 tr "{}{} ({:.1f}%, {:.1f} мс каждого кадра)"
 
-# Report.cpp:321
+# Report.cpp:326
 en "DLLs: no mod's DLL used 1% or more of the main thread's time.\n"
 tr "DLL: ни одна DLL не заняла 1% потока.\n"
 
-# Report.cpp:321  (keep the {} fields as they are, in this order)
+# Report.cpp:326  (keep the {} fields as they are, in this order)
 en "DLLs using the most time: {}.\n"
 tr "Больше всех времени занимают: {}.\n"
 
-# Report.cpp:326
+# Report.cpp:331
 en "2. WAITING PER MOD, DURING PLAY\n"
 tr "2. ОЖИДАНИЕ ПО МОДАМ, ВО ВРЕМЯ ИГРЫ\n"
 
-# Report.cpp:334  (keep the {} fields as they are, in this order)
+# Report.cpp:339  (keep the {} fields as they are, in this order)
 en "{:5.1f}%  all other mods together\n\n"
 tr "{:5.1f}%  все остальные моды вместе\n\n"
 
-# Report.cpp:336
+# Report.cpp:341
 en "3. PROBLEM SCRIPTS, DURING PLAY\n"
 tr "3. ПРОБЛЕМНЫЕ СКРИПТЫ, ВО ВРЕМЯ ИГРЫ\n"
 
-# Report.cpp:348  (keep the {} fields as they are, in this order)
+# Report.cpp:353  (keep the {} fields as they are, in this order)
 en "   Mod:    {}\n"
 tr "   Мод:     {}\n"
 
-# Report.cpp:358  (keep the {} fields as they are, in this order)
+# Report.cpp:363  (keep the {} fields as they are, in this order)
 en "1 script: {}{}"
 tr "1 скрипт: {}{}"
 
-# Report.cpp:359  (keep the {} fields as they are, in this order)
+# Report.cpp:364  (keep the {} fields as they are, in this order)
 en "at least {} scripts: {}{}"
 tr "минимум {} скриптов: {}{}"
 
-# Report.cpp:360  (keep the {} fields as they are, in this order)
+# Report.cpp:365  (keep the {} fields as they are, in this order)
 en "{} scripts: {}{}"
 tr "{} скрипт(ов): {}{}"
 
-# Report.cpp:361
+# Report.cpp:366
 en "   Used by: "
 tr "   Вызывают: "
 
-# Report.cpp:364  (keep the {} fields as they are, in this order)
+# Report.cpp:369  (keep the {} fields as they are, in this order)
 en "   Share:  {:.1f}% of all waiting; something of it was always waiting for {:.0f}% of the play time\n"
 tr "   Доля:    {:.1f}% всего ожидания; что-то из него ждало всегда {:.0f}% игрового времени\n"
 
-# Report.cpp:365  (keep the {} fields as they are, in this order)
+# Report.cpp:370  (keep the {} fields as they are, in this order)
 en "   Runs:   {} ({:.1f} a minute), longest {:.1f} s, {} over 1 second\n"
 tr "   Запуски: {} ({:.1f} в минуту), самый долгий {:.1f} с, {} дольше 1 секунды\n"
 
-# Report.cpp:367  (keep the {} fields as they are, in this order)
+# Report.cpp:372  (keep the {} fields as they are, in this order)
 en "   Waited: {:.0f}% for the game to answer, {:.0f}% behind another script, {:.0f}% to begin\n"
 tr "   Ждало:   {:.0f}% ответа игры, {:.0f}% позади другого скрипта, {:.0f}% на запуск\n"
 
-# Report.cpp:368
+# Report.cpp:373
 en "   Why:    "
 tr "   Почему: "
 
-# Report.cpp:369
+# Report.cpp:374
 en "   Fix:    "
 tr "   Решение: "
 
-# Report.cpp:374
+# Report.cpp:379
 en "4. LONGEST SINGLE WAITS\n"
 tr "4. САМЫЕ ДОЛГИЕ ОЖИДАНИЯ\n"
 
-# Report.cpp:375
+# Report.cpp:380
 en "None over 1 second.\n"
 tr "Ничего дольше секунды.\n"
 
-# Report.cpp:378
+# Report.cpp:383
 en "  (loading)"
 tr "  (загрузка)"
 
-# Report.cpp:384
+# Report.cpp:389
 en "6. AROUND LOADING SCREENS (a long line here is normal)\n"
 tr "6. ВОКРУГ ЭКРАНОВ ЗАГРУЗКИ (длинная очередь здесь — норма)\n"
 
-# Report.cpp:391
+# Report.cpp:396
 en "\nHOW TO READ THIS\nSCRIPTS: late scripts make things happen late. They do not lower the frame rate.\nWaiting is time a script was held up, not computer time. Several scripts wait at once, so the shares matter, not the seconds.\nPauses a script asks for itself (Utility.Wait) are not counted. The fixes are general advice from the numbers; the scripts themselves were not read.\nSend a mod's part of this report to its author. Scripts marked Skyrim are often called by a mod.\nDLLS: time spent here makes every frame longer. The numbers are estimates from about 10 looks a second; small ones can be off.\nWork: the DLL's own code was running. Windows/driver for it: Windows or the graphics driver was busy for it; for an overlay or ENB that hooks\nthe frame's Present, that is mostly the driver handing over the game's own frame, not the overlay's cost. Through it: it was somewhere in the call chain, which includes the game's own work it hooked or called.\nOther threads: CPU time the DLL's code used on the game's other threads (its own worker threads, an upscaler's or a physics mod's threads),\nin percent of one CPU core; 100% is one core busy all the time. That work does not hold up the frame directly, but it takes CPU from the game.\nWork on the graphics card (textures, ENB effects, upscaling itself) is not in here.\nNPCS LOADING IN: every NPC that loads goes through two steps of the game that distributor mods hook (SPID hands out\nits spells, perks, keywords, items and outfits there). The time of each step is measured exactly for every NPC: the mods'\nhooks apart from the game's own work. Main thread time makes that frame longer. Loader-thread time runs beside the game;\nit makes the frame longer only when the game has to wait for that NPC. In part 5 such work can show as SkyrimSE.exe,\nbecause the innermost code is the game's own (adding the items, loading the models); the call chain names the mod.\n"
 tr "\nКАК ЧИТАТЬ ЭТОТ ОТЧЁТ\nСКРИПТЫ: опоздавший скрипт задерживает события и не снижает частоту кадров.\nОжидание — это время, когда скрипт стоял в очереди, а не работа компьютера. Ждут сразу несколько скриптов, поэтому важны доли, а не секунды.\nПаузы, которые скрипт просит сам (Utility.Wait), не считаются. Советы — это вывод из цифр; сами скрипты никто не читал.\nПришлите автору мода его часть отчёта. Скрипты с пометкой Skyrim обычно вызываются модом.\nDLL: время здесь удлиняет каждый кадр. Цифры — оценки по примерно 10 замерам в секунду; малые значения могут отклоняться.\nРабота: выполнялся собственный код DLL. Windows/драйвер для неё: для неё была занята Windows или видеодрайвер; для оверлея или ENB, встраивающихся в Present кадра, это в основном передача драйвером собственного кадра игры, а не затраты оверлея. Через неё: DLL была где-то в цепочке вызовов, включая перехваченную или вызванную ею работу самой игры.\nДругие потоки: процессорное время, которое код DLL занял на других потоках игры (её собственные рабочие потоки, потоки апскейлера или мода физики),\nв процентах от одного ядра процессора; 100% — одно ядро занято всё время. Эта работа не задерживает кадр напрямую, но отнимает процессор у игры.\nРабота на видеокарте (текстуры, эффекты ENB, само масштабирование) сюда не входит.\nNPC ЗАГРУЖАЮТСЯ: каждый загружаемый NPC проходит два шага игры, в которые встраиваются моды-распределители (SPID раздаёт\nтам свои заклинания, перки, ключевые слова, предметы и комплекты одежды). Время каждого шага измеряется точно для каждого NPC:\nперехваты модов отдельно от собственной работы игры. Время в главном потоке удлиняет этот кадр. Время в потоках загрузки идёт\nпараллельно игре и удлиняет кадр, только когда игре приходится ждать этого NPC. В части 5 такая работа может значиться как SkyrimSE.exe,\nпотому что самый внутренний код — код игры (добавление предметов, загрузка моделей); мод называется в цепочке вызовов.\n"
 

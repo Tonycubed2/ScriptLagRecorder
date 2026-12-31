@@ -35,6 +35,8 @@ jump at its start, only when its first bytes are the known ones), so the hooks' 
 
 The reasons and fixes come from fixed rules based on the numbers. The scripts themselves are not read.
 Mod names are the mod's folder in Mod Organizer 2. With Vortex or a manual install, files loose in Data show as "Data folder".
+SkyUI's own scripts always count as SkyUI. When another mod brings its own copy of them (MCM Recorder does), the name is "SkyUI mod menus (files from that mod)".
+The percentages are shares of script waiting, not CPU or FPS.
 
 ## Build
 

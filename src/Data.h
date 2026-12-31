@@ -9,7 +9,7 @@
 #include "Lang.h"
 #include "NpcLoad.h"
 
-inline constexpr int kVersion = 11;
+inline constexpr int kVersion = 12;
 inline constexpr const char* kName = "Script and DLL Lag Recorder";
 
 enum Kind : std::uint32_t { kStart, kTurn, kLocked, kOther, kSleep, kKinds };

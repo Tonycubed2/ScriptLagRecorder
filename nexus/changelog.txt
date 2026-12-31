@@ -1,3 +1,8 @@
+Version 12
+- Fix: SkyUI's own scripts were listed under the mod that supplied the file. MCM Recorder, for example, brings its own copies of SKI_ConfigManager and SKI_ConfigBase, which every mod menu uses, so SkyUI's normal menu work showed up as "MCM Recorder", even when it was not recording. It now says "SkyUI mod menus (files from MCM Recorder)". A mod's own scripts keep the mod's name.
+- The F1 page and the report now say that the percentages are shares of script waiting, not CPU or FPS, and that they do not matter when scripts keep up.
+- Russian translation updated for the new texts.
+
 Version 11
 - New: NPCs loading in. Every NPC that loads goes through two steps of the game that SPID (Spell Perk Item Distributor) and other distributor mods hook: Character::ShouldBackgroundClone, where SPID hands out its spells, perks, keywords, items and outfits, and Character::Load3D, where SPID puts on distributed outfits before the game loads the models. Both steps are now timed exactly for every NPC: the mods' hooks apart from the game's own work (loading body, armour and weapon models), main thread apart from the game's loader threads.
 - New section on the F1 page and part 7 of the report: which DLL hooks each step, total time, and the frames with NPCs loading in, stutters first, like "SPID: 14.2 ms on frame 81234 while loading 6 NPCs (Bandit, ...)". Also how many keywords, perks and spells the hooks added. New file ..._npcload.csv.

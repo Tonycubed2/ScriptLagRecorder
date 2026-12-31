@@ -4,6 +4,7 @@
 // in Data itself: then only "Data folder" or the archive's name can be given.
 
 #include "Data.h"
+#include "SkyUi.h"
 
 #include <Psapi.h>
 #include <Windows.h>
@@ -93,22 +94,22 @@ namespace
 
 	bool BaseArchive(const std::string& a_lower) { return a_lower.starts_with("skyrim - ") || a_lower.starts_with("_resourcepack"); }
 
-	std::string Find(const std::string& a_lower)
+	// the mods whose archives hold this script, "A / B"; a_onlySkyUI: SkyUI's own archive is the only one
+	std::string ArchiveMods(const std::string& a_lower, bool& a_base, bool& a_onlySkyUI)
 	{
-		const std::filesystem::path loose = std::filesystem::path("Data") / "Scripts" / (a_lower + ".pex");
-		if (const auto real = RealPath(loose); !real.empty()) {
-			const auto mod = FolderAbove(real, 2);
-			if (!mod.empty()) return mod;
-		}
-		std::error_code ec;
-		const bool      inData = std::filesystem::exists(loose, ec);
+		a_base = a_onlySkyUI = false;
 		if (!g_indexed) Index();
 		const auto it = g_archives.find(a_lower);
-		if (it == g_archives.end()) return inData ? tr("Data folder (loose file)") : tr("not found");
+		if (it == g_archives.end()) return {};
 		std::string out;
+		bool        others = false;
 		for (const auto& archive : it->second) {
 			const auto low = Lower(archive);
-			if (BaseArchive(low)) continue;
+			if (BaseArchive(low)) {
+				a_base = true;
+				continue;
+			}
+			(low == SkyUi::kArchive ? a_onlySkyUI : others) = true;
 			auto& mod = g_archiveMod[low];
 			if (mod.empty()) {
 				const auto folder = FolderAbove(RealPath(std::filesystem::path("Data") / archive), 1);
@@ -116,7 +117,34 @@ namespace
 			}
 			if (out.find(mod) == std::string::npos) out += (out.empty() ? "" : " / ") + mod;
 		}
-		if (!out.empty()) return out;
+		if (others) a_onlySkyUI = false;
+		return out;
+	}
+
+	std::string SkyUiLabel(const std::string& a_lower, const std::string& a_from)
+	{
+		return SkyUi::IsMenu(a_lower) ? tf("SkyUI mod menus (files from {})", a_from) : tf("SkyUI (files from {})", a_from);
+	}
+
+	std::string Find(const std::string& a_lower)
+	{
+		const std::filesystem::path loose = std::filesystem::path("Data") / "Scripts" / (a_lower + ".pex");
+		const bool                  skyUi = SkyUi::Owns(a_lower);
+		if (const auto real = RealPath(loose); !real.empty()) {
+			const auto mod = FolderAbove(real, 2);
+			if (!mod.empty()) {
+				// (12) SkyUI's own script: SkyUI's name when its own folder supplies it, else SkyUI "files from" the other mod
+				if (!skyUi || mod == FolderAbove(RealPath(std::filesystem::path("Data") / SkyUi::kArchive), 1)) return mod;
+				return SkyUiLabel(a_lower, mod);
+			}
+		}
+		std::error_code ec;
+		const bool      inData = std::filesystem::exists(loose, ec);
+		if (skyUi && inData) return SkyUiLabel(a_lower, tr("Data folder"));  // a loose file wins over SkyUI's archive
+		bool       base = false, onlySkyUi = false;
+		const auto out = ArchiveMods(a_lower, base, onlySkyUi);
+		if (!out.empty()) return skyUi && !onlySkyUi ? SkyUiLabel(a_lower, out) : out;
+		if (!base) return inData ? tr("Data folder (loose file)") : tr("not found");
 		return inData ? tr("Skyrim (a loose copy in the Data folder)") : tr("Skyrim (base game)");
 	}
 }

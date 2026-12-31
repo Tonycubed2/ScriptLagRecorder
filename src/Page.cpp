@@ -103,7 +103,11 @@ namespace
 		if (im::CollapsingHeader(Id("Heaviest scripts now", "heavy").c_str(), im::ImGuiTreeNodeFlags_DefaultOpen)) {
 			if (rows.empty()) {
 				im::TextUnformatted(tr("Nothing yet. Play for a few minutes."));
-			} else if (im::BeginTable("heavy", 6, im::ImGuiTableFlags_RowBg | im::ImGuiTableFlags_Borders | im::ImGuiTableFlags_Resizable)) {
+			} else {
+				im::TextUnformatted(tr("These are shares of script waiting, not CPU or FPS."));
+				if (minutes >= 2.0 && longPct < 3.0) im::TextUnformatted(tr("Scripts keep up, so these shares do not matter."));
+			}
+			if (!rows.empty() && im::BeginTable("heavy", 6, im::ImGuiTableFlags_RowBg | im::ImGuiTableFlags_Borders | im::ImGuiTableFlags_Resizable)) {
 				im::TableSetupColumn(tr("Script"), im::ImGuiTableColumnFlags_WidthStretch, 3.0f);
 				im::TableSetupColumn(tr("Mod"), im::ImGuiTableColumnFlags_WidthStretch, 2.4f);
 				im::TableSetupColumn(tr("Waiting"), im::ImGuiTableColumnFlags_WidthStretch, 0.8f);
